@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" fill="none">
+  <defs>
+    <linearGradient id="citySky" x1="0" y1="0" x2="360" y2="420" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D7E1E5"/><stop offset="1" stop-color="#BBCBD0"/>
+    </linearGradient>
+    <linearGradient id="countrySky" x1="380" y1="0" x2="760" y2="420" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C9F0EC"/><stop offset="1" stop-color="#F1F8DA"/>
+    </linearGradient>
+  </defs>
+  <rect width="380" height="420" rx="26" fill="url(#citySky)"/>
+  <path d="M380 0h354c14 0 26 12 26 26v368H380V0Z" fill="url(#countrySky)"/>
+  <path d="M0 286h380v134H0z" fill="#8D9FA4"/>
+  <path d="M380 285c88-29 186-20 380 7v128H380V285Z" fill="#9FD18F"/>
+  <path d="M26 192h84v94H26zm101-53h77v147h-77zm94 77h126v69H221z" fill="#9AAEB4"/>
+  <path d="M40 211h17v20H40zm39 0h17v20H79zm40-50h16v20h-16zm37 0h16v20h-16zm-37 40h16v20h-16zm37 0h16v20h-16zm42 34h17v20h-17zm38 0h17v20h-17zm38 0h17v20h-17z" fill="#E8F0E9"/>
+  <path d="M281 90v138h-14V90z" fill="#7D6552"/><path d="M274 63c-45 0-66 28-63 64 29 5 51-6 63-30 12 25 34 35 63 30 4-37-19-64-63-64Z" fill="#718B84"/>
+  <path d="M324 111c-19-32-8-58 17-76 25 16 28 42-17 76Z" fill="#6F8F81"/>
+  <path d="M0 66c42-42 83-20 92 17 9 39-23 37-39 65-19-25-57-19-53-82Z" fill="#6D7474" opacity=".65"/>
+  <path d="M61 91c44-40 93-19 92 17-1 35-39 36-52 61-16-26-56-26-40-78Z" fill="#849090" opacity=".55"/>
+  <path d="M380 338c114-27 246-20 380 3" stroke="#F4E6A7" stroke-width="7" stroke-linecap="round"/>
+  <path d="M483 271v-80" stroke="#755B46" stroke-width="10" stroke-linecap="round"/>
+  <g fill="#4A9A66"><circle cx="483" cy="170" r="39"/><circle cx="454" cy="191" r="30"/><circle cx="512" cy="197" r="30"/></g>
+  <path d="M617 275c4-37 22-56 51-56s47 19 51 56h-102Z" fill="#F2B985"/>
+  <path d="M626 232c0-31 16-49 42-49s42 18 42 49v16c0 27-17 46-42 46s-42-19-42-46v-16Z" fill="#F5C597"/>
+  <path d="M625 233c-7-39 12-62 44-62 30 0 44 19 39 47-20-2-35-13-45-30-7 21-19 35-38 43v2Z" fill="#3D5660"/>
+  <path d="M640 231c4-3 8-3 12 0m20 0c4-3 8-3 12 0" stroke="#39515B" stroke-width="3" stroke-linecap="round"/>
+  <path d="M651 250c6 5 12 5 18 0" stroke="#B66F60" stroke-width="3" stroke-linecap="round"/>
+  <path d="M685 241c19-3 34 3 45 18" stroke="#67B8B8" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 10"/>
+  <path d="M374 26v368" stroke="#fff" stroke-width="8" opacity=".85"/>
+  <rect x="22" y="22" width="122" height="35" rx="17" fill="#FFFFFF" opacity=".84"/>
+  <text x="83" y="46" text-anchor="middle" fill="#4E6369" font-family="Arial,sans-serif" font-size="17" font-weight="700">المدينة</text>
+  <rect x="615" y="22" width="122" height="35" rx="17" fill="#FFFFFF" opacity=".84"/>
+  <text x="676" y="46" text-anchor="middle" fill="#397A58" font-family="Arial,sans-serif" font-size="17" font-weight="700">الريف</text>
+</svg>
