@@ -40,6 +40,10 @@ const screenTitles: Record<number, string> = {
   9:'الدّرس الثاني: لاحِظ', 10:'الدّرس الثاني: فسّر', 11:'الأنشطة التقييمية – ج1',
   12:'الأنشطة التقييمية – ج2', 13:'النتيجة النهائية والوسام',
 }
+const headerAudioIds: Record<number, string> = {
+  1:'a02', 2:'a04', 3:'a06', 4:'a11', 5:'a14', 6:'a20', 7:'a22',
+  8:'a24', 9:'a26', 10:'a32', 11:'a34', 12:'a38', 13:'a43',
+}
 
 type IconName =
   | 'home' | 'volume' | 'rotate' | 'play' | 'pause' | 'expand'
@@ -84,11 +88,12 @@ function icon(name: IconName, size = 20, className = '') {
 }
 
 function save() { localStorage.setItem('alyosser-state', JSON.stringify(state)) }
-function audioUrl(id: string, extension: 'mp3' | 'wav') {
+type AudioExtension = 'mp3.m4a' | 'mp3' | 'wav' | 'm4a' | 'mp3.mp3'
+function audioUrl(id: string, extension: AudioExtension) {
   return `${import.meta.env.BASE_URL}audio/${id}.${extension}`
 }
 function missingRecording(id: string) {
-  showAudioStatus(`التسجيل ${id}.mp3 أو ${id}.wav غير موجود في مجلد public/audio.`)
+  showAudioStatus(`التسجيل الصوتي ${id} غير موجود بصيغة قابلة للتشغيل في مجلد public/audio.`)
 }
 function showAudioStatus(message: string) {
   const status = document.querySelector<HTMLElement>('#audioStatus')
@@ -103,21 +108,27 @@ function stopPromptAudio() {
   promptAudio = null
 }
 function loadLocalAudio(audio: HTMLAudioElement, id: string, onMissing: () => void) {
-  const load = (extension: 'mp3' | 'wav') => {
-    const attempt = (audio.dataset.loadAttempt = String(Number(audio.dataset.loadAttempt || 0) + 1))
+  const extensions: AudioExtension[] = ['mp3', 'wav', 'm4a', 'mp3.m4a', 'mp3.mp3']
+  let nextExtension = 0
+  const loadNext = () => {
+    const extension = extensions[nextExtension++]
+    if (!extension) {
+      onMissing()
+      return
+    }
     let failed = false
     const retry = () => {
-      if (failed || audio.dataset.loadAttempt !== attempt) return
+      if (failed) return
       failed = true
-      if (extension === 'mp3') load('wav')
-      else onMissing()
+      audio.removeEventListener('error', retry)
+      loadNext()
     }
     audio.addEventListener('error', retry, { once: true })
     audio.src = audioUrl(id, extension)
     audio.load()
     audio.play().catch(retry)
   }
-  load('mp3')
+  loadNext()
 }
 let promptAudio: HTMLAudioElement | null = null
 function playRecording(id: string) {
@@ -130,9 +141,7 @@ function playRecording(id: string) {
     missingRecording(id)
   })
 }
-let speakerSequence = 0
-function speaker(_text: string, label='اقرأ بصوت') {
-  const audioId = `screen-${String(state.screen).padStart(2,'0')}-prompt-${String(++speakerSequence).padStart(2,'0')}`
+function speaker(_text: string, audioId: string, label='اقرأ بصوت') {
   return `<button class="speaker inline-flex items-center gap-2 rounded-full transition-colors duration-200" type="button" data-audio-id="${audioId}" aria-label="${label}">${icon('volume',18)}<span>${label}</span></button>`
 }
 function lungs(extra='', illustration=lungsIllustration, alt='رسم توضيحي للرئتين والشعب الهوائية داخل القفص الصدري') {
@@ -164,11 +173,11 @@ function videoPlayer(title:string, visual:string, caption:string, audioId=`scree
 }
 function header() {
   const modeLabel = teacherDiscussionMode ? 'إظهار النصوص' : 'عرض المشهد دون نصوص'
-  const titleAudioId = `screen-${String(state.screen).padStart(2,'0')}-title`
+  const titleAudioId = headerAudioIds[state.screen] || 'a02'
   return `<header class="topbar backdrop-blur-xl"><button class="home-btn inline-flex items-center gap-2 transition-all duration-200" type="button" id="homeBtn">${icon('home',21)}<b>الرئيسية</b></button>
     <div class="brand"><strong>اليُسر | Al Yosser</strong><small>${screenTitles[state.screen]}</small></div>
     <button class="teacher-mode-btn inline-flex items-center justify-center gap-2 transition-all duration-200" type="button" id="teacherModeBtn" aria-label="${modeLabel}" aria-pressed="${teacherDiscussionMode}" title="${modeLabel}">${icon(teacherDiscussionMode?'eye-off':'eye',19)}<span class="teacher-mode-label">${modeLabel}</span></button>
-    <button class="global-speaker transition-colors duration-200" type="button" data-audio-id="${titleAudioId}" title="قراءة عنوان الشاشة" aria-label="قراءة عنوان الشاشة">${icon('volume',22)}</button></header>`
+    <button class="global-speaker transition-colors duration-200" type="button" data-audio-id="${titleAudioId}" title="الاستماع إلى تعليمات الشاشة" aria-label="الاستماع إلى تعليمات الشاشة">${icon('volume',22)}</button></header>`
 }
 function canNext() {
   if ([3,6,8,10,11,12].includes(state.screen)) return !!state.completed[`screen${state.screen}`]
@@ -267,7 +276,6 @@ function setupMedia(stage:HTMLElement) {
   card.querySelector('[data-media-full]')?.addEventListener('click',()=>{if(stage.requestFullscreen)stage.requestFullscreen()})
 }
 function render() {
-  speakerSequence=0
   switch (state.screen) {
     case 0: renderCover(); break
     case 1: render1(); break
@@ -314,58 +322,58 @@ function renderCover() {
 
 function render1(){
   shell(`<section class="welcome"><div class="welcome-mark"><img src="${breathingLessonIllustration}" alt="" aria-hidden="true"></div><h1>مرحبا بك في محور التنفس</h1>
-  ${speaker('مرحبا بك يا صديقي في محور التنفس! اضغط على الدرس الأول حركات القفص الصدري لتبدأ رحلة الاكتشاف.','صوت ترحيبي')}
+  ${speaker('مرحبا بك يا صديقي في محور التنفس! اضغط على الدرس الأول حركات القفص الصدري لتبدأ رحلة الاكتشاف.','a02','صوت ترحيبي')}
   <div class="lesson-grid">
     <button class="lesson-card" id="lesson1" type="button"><span class="lesson-number">الدرس الأول</span><img class="lesson-icon" src="${breathingLessonIllustration}" alt="" aria-hidden="true"><strong>حركات القفص الصدري</strong><small>استكشف كيف تنفس رئتاك</small><span class="lesson-cta">ابدأ الدرس 1 ${icon('arrow-left',17,'text-white')}</span></button>
     <button class="lesson-card locked ${state.lesson2Unlocked?'unlocked':''}" id="lesson2" type="button"><span class="lock">${icon(state.lesson2Unlocked?'unlock':'lock',26)}</span><span class="lesson-number">الدرس الثاني</span><img class="lesson-icon" src="${healthyLessonIllustration}" alt="" aria-hidden="true"><strong>القواعد الصحيّة للتنفس</strong><small>${state.lesson2Unlocked?'الدرس متاح الآن':'أكمل الدرس الأول أولا'}</small><span class="lesson-cta">${state.lesson2Unlocked?'ابدأ الدرس 2':'يُفتح بعد إتمام الدرس الأول'}${state.lesson2Unlocked?icon('arrow-left',17,'text-white'):''}</span></button>
   </div></section>`)
-  document.querySelector('#lesson1')?.addEventListener('click',()=>{goScreen(2);playRecording('screen-01-prompt-01')})
-  document.querySelector('#lesson2')?.addEventListener('click',()=>{if(state.lesson2Unlocked)goScreen(7);else playRecording('screen-01-locked')})
+  document.querySelector('#lesson1')?.addEventListener('click',()=>{goScreen(2);playRecording('a02')})
+  document.querySelector('#lesson2')?.addEventListener('click',()=>{if(state.lesson2Unlocked)goScreen(7);else playRecording('a03')})
 }
 function render2(){
-  shell(`<div class="question-banner"><span>وضعية الانطلاق</span>${speaker('مرحبا يا أصدقاء! انظروا إلى سامي في هذا الفيديو. لقد قرر أن يغلق فمه ويمسك أنفه بيده ليمنع الهواء من الدخول، لكنه شعر بضيق وسارع لفتح فمه.')}</div>
-  ${videoPlayer('وضعية الانطلاق','swimmer','سامي يحبس نفسه ثم يفتح فمه','screen-02-prompt-01')}
-  <article class="challenge"><h2>لماذا لا يستطيع سامي البقاء طويلا مغلق الفم والأنف؟</h2>${speaker('لماذا لا يستطيع سامي البقاء طويلا مغلق الفم والأنف؟')}</article>`)
+  shell(`<div class="question-banner"><span>وضعية الانطلاق</span>${speaker('مرحبا يا أصدقاء! انظروا إلى سامي في هذا الفيديو. لقد قرر أن يغلق فمه ويمسك أنفه بيده ليمنع الهواء من الدخول، لكنه شعر بضيق وسارع لفتح فمه.','a05')}</div>
+  ${videoPlayer('وضعية الانطلاق','swimmer','سامي يحبس نفسه ثم يفتح فمه','a05')}
+  <article class="challenge"><h2>لماذا لا يستطيع سامي البقاء طويلا مغلق الفم والأنف؟</h2>${speaker('لماذا لا يستطيع سامي البقاء طويلا مغلق الفم والأنف؟','a04')}</article>`)
 }
 function render3(){
-  shell(`<div class="question-banner"><span>مرحلة تنبّأ</span>${speaker('توقّع قبل أن تجرّب: ضع يدك على صدرك وتنفس بعمق. ماذا يحدث لصدرك عندما يدخل الهواء إلى جسمك؟ يرتفع صدري، أم ينخفض صدري، أم لا يتحرك؟')}</div>
+  shell(`<div class="question-banner"><span>مرحلة تنبّأ</span>${speaker('توقّع قبل أن تجرّب: ضع يدك على صدرك وتنفس بعمق. ماذا يحدث لصدرك عندما يدخل الهواء إلى جسمك؟ يرتفع صدري، أم ينخفض صدري، أم لا يتحرك؟','a07')}</div>
   <section class="prediction-list"><fieldset><legend>ماذا يحدث للصدر عند دخول الهواء؟</legend>${['يرتفع الصدر','ينخفض الصدر','لا يتحرك الصدر'].map((x,i)=>`<label class="choice"><input type="radio" name="p1" value="${x}" ${state.prediction1===x?'checked':''}><span>${i+1}</span>${x}</label>`).join('')}</fieldset>
-  <fieldset><legend>سرعة التنفس بعد الركض؟ ${speaker('حسب توقعك، بعد الركض واللعب، كيف يصبح عدد حركات تنفسك؟ أسرع وأكثر، أم أبطأ وأقل، أم لا يتغير؟','قراءة السؤال الثاني')}</legend>${['أسرع وأكثر','أبطأ وأقل','لا يتغير'].map((x,i)=>`<label class="choice"><input type="radio" name="p2" value="${x}" ${state.prediction2===x?'checked':''}><span>${i+1}</span>${x}</label>`).join('')}</fieldset></section>
+  <fieldset><legend>سرعة التنفس بعد الركض؟ ${speaker('حسب توقعك، بعد الركض واللعب، كيف يصبح عدد حركات تنفسك؟ أسرع وأكثر، أم أبطأ وأقل، أم لا يتغير؟','a08','قراءة السؤال الثاني')}</legend>${['أسرع وأكثر','أبطأ وأقل','لا يتغير'].map((x,i)=>`<label class="choice"><input type="radio" name="p2" value="${x}" ${state.prediction2===x?'checked':''}><span>${i+1}</span>${x}</label>`).join('')}</fieldset></section>
   <button class="primary wide" id="confirmPrediction" type="button" ${state.prediction1&&state.prediction2?'':'disabled'}>تأكيد التوقّع</button>`)
   document.querySelectorAll<HTMLInputElement>('input[name="p1"]').forEach(el=>el.addEventListener('change',()=>{state.prediction1=el.value;save();render()}))
   document.querySelectorAll<HTMLInputElement>('input[name="p2"]').forEach(el=>el.addEventListener('change',()=>{state.prediction2=el.value;save();render()}))
-  document.querySelector('#confirmPrediction')?.addEventListener('click',()=>{state.completed.screen3=true;save();goScreen(4)})
+  document.querySelector('#confirmPrediction')?.addEventListener('click',()=>{state.completed.screen3=true;save();goScreen(4);playRecording('a09')})
 }
 function render4(){
-  shell(`<div class="question-banner"><span>مرحلة لاحِظ – الج2</span>${speaker('الآن لاحظ جيدًا حركة القفص الصدري والرئتين. اضغط على زر الشهيق، ثم على زر الزفير، وشاهد ماذا يحدث!')}</div>
-  ${videoPlayer('القفص الصدري والرئتان','breathing','الشهيق والزفير','screen-04-prompt-01')}
+  shell(`<div class="question-banner"><span>مرحلة لاحِظ – الج2</span>${speaker('الآن لاحظ جيدًا حركة القفص الصدري والرئتين. اضغط على زر الشهيق، ثم على زر الزفير، وشاهد ماذا يحدث!','a10')}</div>
+  ${videoPlayer('القفص الصدري والرئتان','breathing','الشهيق والزفير','a10')}
   <div class="breath-actions"><button class="breath-btn inhale inline-flex items-center justify-center gap-2 transition-all duration-200" id="inhale" type="button">${icon('arrow-up',22,'text-sky-700')}شهيق</button><button class="breath-btn exhale inline-flex items-center justify-center gap-2 transition-all duration-200" id="exhale" type="button">${icon('arrow-down',22,'text-orange-700')}زفير</button></div>
   <div id="breathResult" class="feedback" aria-live="polite">اضغط على زرٍّ لمشاهدة الحركة</div>`)
   const stage=document.querySelector<HTMLElement>('.media-stage')!
-  document.querySelector('#inhale')?.addEventListener('click',()=>{stage.classList.add('inhale-state');stage.classList.remove('exhale-state');const t='يدخل الهواء النقي عبر الأنف والفم إلى الرئتين، فيتسع القفص الصدري ويرتفع';document.querySelector('#breathResult')!.textContent=t;playRecording('screen-04-inhale')})
-  document.querySelector('#exhale')?.addEventListener('click',()=>{stage.classList.add('exhale-state');stage.classList.remove('inhale-state');const t='يخرج الهواء من الرئتين، فينخفض القفص الصدري ويعود إلى وضعه الطبيعي';document.querySelector('#breathResult')!.textContent=t;playRecording('screen-04-exhale')})
+  document.querySelector('#inhale')?.addEventListener('click',()=>{stage.classList.add('inhale-state');stage.classList.remove('exhale-state');const t='يدخل الهواء النقي عبر الأنف والفم إلى الرئتين، فيتسع القفص الصدري ويرتفع';document.querySelector('#breathResult')!.textContent=t;playRecording('a12')})
+  document.querySelector('#exhale')?.addEventListener('click',()=>{stage.classList.add('exhale-state');stage.classList.remove('inhale-state');const t='يخرج الهواء من الرئتين، فينخفض القفص الصدري ويعود إلى وضعه الطبيعي';document.querySelector('#breathResult')!.textContent=t;playRecording('a13')})
 }
 function render5(){
-  shell(`<div class="question-banner"><span>مرحلة لاحِظ – العدّاد</span>${speaker('اجلس بهدوء، واضغط على زر ابدأ العدّ، واحسب كم مرة يرتفع صدرك خلال دقيقة واحدة')}</div>
+  shell(`<div class="question-banner"><span>مرحلة لاحِظ – العدّاد</span>${speaker('اجلس بهدوء، واضغط على زر ابدأ العدّ، واحسب كم مرة يرتفع صدرك خلال دقيقة واحدة','a14')}</div>
   <section class="counter-layout"><div class="timer-card"><img class="counter-child" src="${breathingLessonIllustration}" alt="طفل يتابع حركة تنفسه"><div id="timer">60</div><p>ثانية متبقية</p><button class="primary inline-flex items-center justify-center gap-2" id="startTimer" type="button">${icon('play',18,'text-white')}ابدأ العدّ</button><button class="secondary inline-flex items-center justify-center gap-2" id="stopTimer" type="button">${icon('rotate',18)}إيقاف / إعادة</button></div>
-  <div class="comparison-card"><img class="runner-mini" src="${runnerScene}" alt="طفل يركض"><h3>جدول المقارنة</h3><table><tbody><tr><th>الراحة</th><td>15–22 حركة / دقيقة</td></tr><tr><th>الجهد</th><td>أكثر من 30 حركة / دقيقة</td></tr></tbody></table>${speaker('نلاحظ أن عدد حركات التنفس أثناء الراحة يتراوح بين خمس عشرة واثنتين وعشرين حركة في الدقيقة، ويزداد بسرعة عند الركض والقيام بمجهود عضلي.','قارن بين الراحة والجهد')}</div></section>
-  ${videoPlayer('طفل يركض ومقارنة التنفس','runner','الركض يزيد عدد حركات التنفس','screen-05-prompt-02')}`)
+  <div class="comparison-card"><img class="runner-mini" src="${runnerScene}" alt="طفل يركض"><h3>جدول المقارنة</h3><table><tbody><tr><th>الراحة</th><td>15–22 حركة / دقيقة</td></tr><tr><th>الجهد</th><td>أكثر من 30 حركة / دقيقة</td></tr></tbody></table>${speaker('نلاحظ أن عدد حركات التنفس أثناء الراحة يتراوح بين خمس عشرة واثنتين وعشرين حركة في الدقيقة، ويزداد بسرعة عند الركض والقيام بمجهود عضلي.','a16','قارن بين الراحة والجهد')}</div></section>
+  ${videoPlayer('طفل يركض ومقارنة التنفس','runner','الركض يزيد عدد حركات التنفس','a15')}`)
   let timer:number|undefined,seconds=60
   const el=document.querySelector<HTMLElement>('#timer')!
-  document.querySelector('#startTimer')?.addEventListener('click',()=>{if(timer)clearInterval(timer);seconds=60;el.textContent='60';timer=window.setInterval(()=>{seconds--;el.textContent=String(seconds);if(seconds<=0&&timer){clearInterval(timer);timer=undefined}},1000)})
+  document.querySelector('#startTimer')?.addEventListener('click',()=>{if(timer)clearInterval(timer);seconds=60;el.textContent='60';timer=window.setInterval(()=>{seconds--;el.textContent=String(seconds);if(seconds<=0&&timer){clearInterval(timer);timer=undefined;playRecording('a17')}},1000)})
   document.querySelector('#stopTimer')?.addEventListener('click',()=>{if(timer)clearInterval(timer);timer=undefined;seconds=60;el.textContent='60'})
 }
 function render6(){
-  shell(`<div class="question-banner"><span>مرحلة فسّر</span>${speaker('لقد اكتشفت الحقيقة بنفسك! تتكون الحركة التنفسية من شهيق وزفير؛ فالشهيق يدخل الهواء ويرفع الصدر، والزفير يخرج الهواء ويخفض الصدر. وبذلك يتجدد الهواء باستمرار داخل جسمنا.')}</div>
-  ${videoPlayer('فيديو تفسيري للتنفس','breathing','الحقيقة العلمية للشهيق والزفير','screen-06-prompt-01')}
+  shell(`<div class="question-banner"><span>مرحلة فسّر</span>${speaker('لقد اكتشفت الحقيقة بنفسك! تتكون الحركة التنفسية من شهيق وزفير؛ فالشهيق يدخل الهواء ويرفع الصدر، والزفير يخرج الهواء ويخفض الصدر. وبذلك يتجدد الهواء باستمرار داخل جسمنا.','a19')}</div>
+  ${videoPlayer('فيديو تفسيري للتنفس','breathing','الحقيقة العلمية للشهيق والزفير','a19')}
   <section class="compare"><h3>توقّعك والنتيجة الصحيحة</h3><div><strong>توقّعك:</strong><span>${state.prediction1||'لم يجر اختيار'} — ${state.prediction2||'لم يجر اختيار'}</span></div><div><strong>الصحيح:</strong><span>الصدر يرتفع عند دخول الهواء ويصبح التنفس أسرع بعد الجهد.</span></div></section>
-  <section class="drop-activity" data-drop-target="screen6"><h3>أكمِل الاستنتاج بسحب الكلمة المناسبة إلى مكانها الصحيح. ${speaker('أكمل الاستنتاج بسحب الكلمة المناسبة إلى مكانها الصحيح.','تعليمة النشاط')}</h3><div class="fill-sentence"><span class="dropzone" data-answer="الشهيق"></span> يدخل الهواء ويرفع الصدر. <span class="dropzone" data-answer="الزفير"></span> يخرج الهواء ويخفض الصدر.</div><div class="word-bank">${['الشهيق','الزفير'].map(w=>`<button class="drag-word" draggable="true" data-word="${w}" type="button">${w}</button>`).join('')}</div></section>`)
+  <section class="drop-activity" data-drop-target="screen6"><h3>أكمِل الاستنتاج بسحب الكلمة المناسبة إلى مكانها الصحيح. ${speaker('أكمل الاستنتاج بسحب الكلمة المناسبة إلى مكانها الصحيح.','a18','تعليمة النشاط')}</h3><div class="fill-sentence"><span class="dropzone" data-answer="الشهيق"></span> يدخل الهواء ويرفع الصدر. <span class="dropzone" data-answer="الزفير"></span> يخرج الهواء ويخفض الصدر.</div><div class="word-bank">${['الشهيق','الزفير'].map(w=>`<button class="drag-word" draggable="true" data-word="${w}" type="button">${w}</button>`).join('')}</div></section>`)
   setupDropActivity('screen6',['الشهيق','الزفير'],()=>{state.lesson2Unlocked=true;state.completed.screen6=true;save()})
 }
 function render7(){
-  shell(`<div class="question-banner"><span>وضعية الانطلاق</span>${speaker('في المدينة المزدحمة ينتشر دخان السيارات والمصانع، فيسعل أحمد بشدة. أما في الريف بين الأشجار فيتنفس بارتياح وسعادة.')}</div>
-  ${videoPlayer('الهواء الملوث والنقي','city-forest','المدينة الملوثة مقابل ريف الهواء النقي','screen-07-prompt-01')}
-  <article class="challenge"><h2>ذهب أحمد من المدينة إلى الريف فقال لأقاربِه: هواء الريف ألطف من هواء المدينة. هل توافقه الرأي؟ ولماذا؟</h2>${speaker('ذهب أحمد من المدينة إلى الريف فقال لأقاربه: هواء الريف ألطف من هواء المدينة. هل توافقه الرأي؟ ولماذا؟')}</article>`)
+  shell(`<div class="question-banner"><span>وضعية الانطلاق</span>${speaker('في المدينة المزدحمة ينتشر دخان السيارات والمصانع، فيسعل أحمد بشدة. أما في الريف بين الأشجار فيتنفس بارتياح وسعادة.','a23')}</div>
+  ${videoPlayer('الهواء الملوث والنقي','city-forest','المدينة الملوثة مقابل ريف الهواء النقي','a23')}
+  <article class="challenge"><h2>ذهب أحمد من المدينة إلى الريف فقال لأقاربِه: هواء الريف ألطف من هواء المدينة. هل توافقه الرأي؟ ولماذا؟</h2>${speaker('ذهب أحمد من المدينة إلى الريف فقال لأقاربه: هواء الريف ألطف من هواء المدينة. هل توافقه الرأي؟ ولماذا؟','a22')}</article>`)
 }
 function render8(){
   const cards: Array<{id:string;glyph:IconName;label:string}>=[
@@ -374,28 +382,28 @@ function render8(){
     {id:'forest',glyph:'tree',label:'هواء الغابة'},
     {id:'windows',glyph:'window',label:'فتح النوافذ'},
   ]
-  shell(`<div class="question-banner"><span>مرحلة تنبّأ</span>${speaker('توقّع قبل التجربة: ما الذي يضر بجهازنا التنفسي؟ انقر على البطاقات التي تظن أنها مضرة؛ يمكنك اختيار أكثر من بطاقة.')}</div>
+  shell(`<div class="question-banner"><span>مرحلة تنبّأ</span>${speaker('توقّع قبل التجربة: ما الذي يضر بجهازنا التنفسي؟ انقر على البطاقات التي تظن أنها مضرة؛ يمكنك اختيار أكثر من بطاقة.','a24')}</div>
   <section class="harm-grid">${cards.map(({id,glyph,label})=>`<button class="harm-card ${state.lesson2Predictions.includes(id)?'selected':''}" data-harm="${id}" type="button"><span class="harm-icon">${icon(glyph,42)}</span><strong>${label}</strong></button>`).join('')}</section>
   <button class="primary wide" id="confirmPrediction2" type="button" ${state.lesson2Predictions.length?'':'disabled'}>تأكيد التوقّع</button>`)
   document.querySelectorAll<HTMLButtonElement>('[data-harm]').forEach(btn=>btn.addEventListener('click',()=>{const id=btn.dataset.harm!;state.lesson2Predictions=state.lesson2Predictions.includes(id)?state.lesson2Predictions.filter(x=>x!==id):[...state.lesson2Predictions,id];save();render()}))
   document.querySelector('#confirmPrediction2')?.addEventListener('click',()=>{state.completed.screen8=true;save();goScreen(9)})
 }
 function render9(){
-  shell(`<div class="question-banner"><span>مرحلة لاحِظ</span>${speaker('اضغط على كل زر في الأسفل، ولاحظ كيف تتأثر الرئتان بنوعية الهواء.')}</div>
+  shell(`<div class="question-banner"><span>مرحلة لاحِظ</span>${speaker('اضغط على كل زر في الأسفل، ولاحظ كيف تتأثر الرئتان بنوعية الهواء.','a25')}</div>
   <div class="lungs-demo">${lungs('demo-lungs')}<div class="air-warning" id="airWarning">اختر عاملًا هوائيًا</div></div>
   <div class="air-actions"><button class="air-btn danger inline-flex items-center justify-center gap-2" data-air="smoke" type="button">${icon('cigarette',22,'text-rose-700')}<span>دخان السجائر والمصانع</span></button><button class="air-btn danger inline-flex items-center justify-center gap-2" data-air="kannon" type="button">${icon('flame',22,'text-rose-700')}<span>الكانون في غرفة مغلقة</span></button><button class="air-btn good inline-flex items-center justify-center gap-2" data-air="forest" type="button">${icon('tree',22,'text-green-700')}<span>فتح النوافذ وهواء الغابة</span></button></div>`)
   document.querySelectorAll<HTMLButtonElement>('[data-air]').forEach(btn=>btn.addEventListener('click',()=>{
     const l=document.querySelector<HTMLElement>('.demo-lungs')!,w=document.querySelector<HTMLElement>('#airWarning')!;l.classList.remove('dirty','clean','danger')
-    if(btn.dataset.air==='smoke'){l.classList.add('dirty');const t='انتبه! دخان السجائر والمصانع يلوّث الهواء ويتلف الرئتين.';w.textContent=t;w.className='air-warning danger';playRecording('screen-09-smoke')}
-    else if(btn.dataset.air==='kannon'){l.classList.add('danger');const t='خطر شديد! التدفئة بالكانون في غرفة مغلقة تنتج غازا ساما يسبب الاختناق.';w.textContent=t;w.className='air-warning danger';playRecording('screen-09-kannon')}
-    else{l.classList.add('clean');const t='رائع! فتح النوافذ صباحا والتنزه في الغابة يوفران هواء نقيا يحافظ على سلامة الرئتين.';w.textContent=t;w.className='air-warning good';playRecording('screen-09-clean-air')}
+    if(btn.dataset.air==='smoke'){l.classList.add('dirty');const t='انتبه! دخان السجائر والمصانع يلوّث الهواء ويتلف الرئتين.';w.textContent=t;w.className='air-warning danger';playRecording('a27')}
+    else if(btn.dataset.air==='kannon'){l.classList.add('danger');const t='خطر شديد! التدفئة بالكانون في غرفة مغلقة تنتج غازا ساما يسبب الاختناق.';w.textContent=t;w.className='air-warning danger';playRecording('a28')}
+    else{l.classList.add('clean');const t='رائع! فتح النوافذ صباحا والتنزه في الغابة يوفران هواء نقيا يحافظ على سلامة الرئتين.';w.textContent=t;w.className='air-warning good';playRecording('a29')}
   }))
 }
 function render10(){
   const names:Record<string,string>={smoke:'دخان السجائر والمصانع',kannon:'الكانون في غرفة مغلقة',forest:'هواء الغابة',windows:'فتح النوافذ'}
-  shell(`<div class="prediction-compare"><strong>توقّعك:</strong> ${state.lesson2Predictions.map(id=>names[id]).join('، ')||'لم يجر اختيار'} <span class="inline-flex items-center gap-2">${icon('check',18,'text-green-700')}النتيجة الصحيحة: الابتعاد عن الدخان والكانون والاستفادة من الهواء النقي</span>${speaker('للمحافظة على سلامة جهازنا التنفسي، يجب أن نتجنب التدخين والأماكن الملوثة، وألا نستعمل الكانون في غرفة مغلقة، وأن نجدد هواء الغرف يوميا ونمارس الرياضة.','شرح القواعد الصحية')}</div>
-  ${videoPlayer('القواعد الصحية للتنفس','healthy','القواعد الصحية لحماية الجهاز التنفسي','screen-10-prompt-01')}
-  <section class="sort-section"><h3>اسحب كل سلوك وضعه في السلة المناسبة: سلوكات مفيدة أو سلوكات مضرة. ${speaker('اسحب كل سلوك وضعه في السلة المناسبة: سلوكات مفيدة، أو سلوكات مضرة.')}</h3>
+  shell(`<div class="prediction-compare"><strong>توقّعك:</strong> ${state.lesson2Predictions.map(id=>names[id]).join('، ')||'لم يجر اختيار'} <span class="inline-flex items-center gap-2">${icon('check',18,'text-green-700')}النتيجة الصحيحة: الابتعاد عن الدخان والكانون والاستفادة من الهواء النقي</span>${speaker('للمحافظة على سلامة جهازنا التنفسي، يجب أن نتجنب التدخين والأماكن الملوثة، وألا نستعمل الكانون في غرفة مغلقة، وأن نجدد هواء الغرف يوميا ونمارس الرياضة.','a31','شرح القواعد الصحية')}</div>
+  ${videoPlayer('القواعد الصحية للتنفس','healthy','القواعد الصحية لحماية الجهاز التنفسي','a31')}
+  <section class="sort-section"><h3>اسحب كل سلوك وضعه في السلة المناسبة: سلوكات مفيدة أو سلوكات مضرة. ${speaker('اسحب كل سلوك وضعه في السلة المناسبة: سلوكات مفيدة، أو سلوكات مضرة.','a30')}</h3>
   <div class="sort-board"><div class="drop-basket good-basket" data-basket="good"><h4>✅ سلوكات مفيدة</h4></div><div class="behavior-bank">${[['تهوية الغرفة','good'],['ممارسة الرياضة','good'],['التدخين','bad'],['الجلوس قرب الدخان','bad'],['استخدام الكانون بغرفة مغلقة','bad']].map(([w,id])=>`<button class="drag-word" draggable="true" data-word="${w}" data-category="${id}" type="button">${w}</button>`).join('')}</div><div class="drop-basket bad-basket" data-basket="bad"><h4>❌ سلوكات مضرة</h4></div></div></section>`)
   setupSortActivity()
 }
@@ -403,8 +411,8 @@ function setupDropActivity(key:string,answers:string[],onComplete:()=>void){
   const zones=[...document.querySelectorAll<HTMLElement>(`[data-drop-target="${key}"] .dropzone`)]
   const words=[...document.querySelectorAll<HTMLElement>(`[data-drop-target="${key}"] [data-word]`)]
   words.forEach(word=>{word.addEventListener('dragstart',e=>e.dataTransfer?.setData('text/plain',word.dataset.word||''));word.addEventListener('click',()=>{const z=zones.find(x=>!x.textContent);if(z){z.textContent=word.textContent;z.classList.add('filled');word.remove()}check()})})
-  zones.forEach(z=>{z.addEventListener('dragover',e=>e.preventDefault());z.addEventListener('drop',e=>{e.preventDefault();const name=e.dataTransfer?.getData('text/plain')||'';const word=words.find(w=>w.dataset.word===name);if(word&&z.dataset.answer===name){z.textContent=name;z.classList.add('filled');word.remove();check()}else playRecording('feedback-try-again')})})
-  function check(){if(zones.every((z,i)=>z.textContent===answers[i])){state.completed[key==='screen6'?'screen6':'screen10']=true;onComplete();playRecording(key==='screen6'?'screen-06-success':'screen-10-success');const b=document.querySelector<HTMLButtonElement>('.nav-btn.next');if(b)b.disabled=false}}
+  zones.forEach(z=>{z.addEventListener('dragover',e=>e.preventDefault());z.addEventListener('drop',e=>{e.preventDefault();const name=e.dataTransfer?.getData('text/plain')||'';const word=words.find(w=>w.dataset.word===name);if(word&&z.dataset.answer===name){z.textContent=name;z.classList.add('filled');word.remove();check()}})})
+  function check(){if(zones.every((z,i)=>z.textContent===answers[i])){state.completed[key==='screen6'?'screen6':'screen10']=true;onComplete();playRecording(key==='screen6'?'a21':'a33');const b=document.querySelector<HTMLButtonElement>('.nav-btn.next');if(b)b.disabled=false}}
 }
 function setupSortActivity(){
   let placed=0
@@ -413,17 +421,17 @@ function setupSortActivity(){
     word.addEventListener('click',()=>move(word))
   })
   document.querySelectorAll<HTMLElement>('[data-basket]').forEach(b=>{b.addEventListener('dragover',e=>e.preventDefault());b.addEventListener('drop',e=>{e.preventDefault();const name=e.dataTransfer?.getData('text/plain')||'';const w=[...document.querySelectorAll<HTMLElement>('[data-word][data-category]')].find(x=>x.dataset.word===name);if(w)move(w,b.dataset.basket!)})})
-  function move(word:HTMLElement,chosen?:string){const target=chosen||(word.dataset.category==='good'?'good':'bad');if((word.dataset.category=== 'good')=== (target==='good')){const basket=document.querySelector<HTMLElement>(`[data-basket="${target}"]`)!;basket.appendChild(word);word.classList.add('placed');placed++;playRecording('feedback-correct');if(placed===5){state.completed.screen10=true;save();const b=document.querySelector<HTMLButtonElement>('.nav-btn.next');if(b)b.disabled=false}}else playRecording('feedback-try-again')}
+  function move(word:HTMLElement,chosen?:string){const target=chosen||(word.dataset.category==='good'?'good':'bad');if((word.dataset.category=== 'good')=== (target==='good')){const basket=document.querySelector<HTMLElement>(`[data-basket="${target}"]`)!;basket.appendChild(word);word.classList.add('placed');placed++;if(placed===5){state.completed.screen10=true;save();const b=document.querySelector<HTMLButtonElement>('.nav-btn.next');if(b)b.disabled=false;playRecording('a33')}else playRecording('a01')}}
 }
 function render11(){
-  shell(`<section class="assessment"><h2>النشاط الأول: اختر من يحتاج هواءً أكثر</h2>${speaker('السؤال الأول: اختر من يحتاج إلى كمية أكبر من الهواء: العامل الذي يرفع الأثقال، أم الرجل الواقف بهدوء؟ ثم اختر التعليل المناسب.','قراءة السؤال الأول')}
+  shell(`<section class="assessment"><h2>النشاط الأول: اختر من يحتاج هواءً أكثر</h2>${speaker('السؤال الأول: اختر من يحتاج إلى كمية أكبر من الهواء: العامل الذي يرفع الأثقال، أم الرجل الواقف بهدوء؟ ثم اختر التعليل المناسب.','a35','قراءة السؤال الأول')}
   <div class="person-grid"><button class="person-card" data-person="worker" type="button"><span class="person-icon">${icon('dumbbell',54)}</span><strong>عامل يرفع أثقالاً</strong></button><button class="person-card" data-person="man" type="button"><span class="person-icon">${icon('person',54)}</span><strong>رجل واقف بهدوء</strong></button></div>
   <div class="reason-options"><button type="button" data-reason="wrong">لأنه أقل حركة</button><button type="button" data-reason="right">لأن المجهود العضلي يحتاج هواءً أكثر</button></div><hr>
-  <h2>النشاط الثاني: ضع أسماء أعضاء الجهاز التنفسي</h2>${speaker('السؤال الثاني: اسحب كل اسم من أسماء أعضاء الجهاز التنفسي إلى مكانه الصحيح على الرسم: الأنف، الفم، القصبة الهوائية، الرئتان.','قراءة السؤال الثاني')}
+  <h2>النشاط الثاني: ضع أسماء أعضاء الجهاز التنفسي</h2>${speaker('السؤال الثاني: اسحب كل اسم من أسماء أعضاء الجهاز التنفسي إلى مكانه الصحيح على الرسم: الأنف، الفم، القصبة الهوائية، الرئتان.','a36','قراءة السؤال الثاني')}
   <section class="organ-drop"><div class="body-outline"><img class="body-art" src="${respiratorySystemIllustration}" alt="رسم لجسم الإنسان يوضح الرئتين والقصبة الهوائية"><div class="mouth">الفم</div><div class="nose">الأنف</div><div class="trachea-label">القصبة</div><div class="lung-label left">الرئتان</div><div class="lung-label right">الرئتان</div></div><div class="organ-targets">${['الأنف','الفم','القصبة الهوائية','الرئتان'].map(w=>`<button class="organ-target" data-organ-answer="${w}" type="button">${w}<span class="target-gap"></span></button>`).join('')}</div></section><div class="organ-bank">${['الأنف','الفم','القصبة الهوائية','الرئتان'].map(w=>`<button class="drag-word organ-word" draggable="true" data-organ-word="${w}" type="button">${w}</button>`).join('')}</div></section>`)
   let person='',act1=false,act2=false
   document.querySelectorAll<HTMLButtonElement>('[data-person]').forEach(b=>b.addEventListener('click',()=>{person=b.dataset.person||'';document.querySelectorAll('[data-person]').forEach(x=>x.classList.remove('selected'));b.classList.add('selected')}))
-  document.querySelectorAll<HTMLButtonElement>('[data-reason]').forEach(b=>b.addEventListener('click',()=>{if(person==='worker'&&b.dataset.reason==='right'){act1=true;b.classList.add('correct');playRecording('feedback-correct')}else playRecording('feedback-try-again');check()}))
+  document.querySelectorAll<HTMLButtonElement>('[data-reason]').forEach(b=>b.addEventListener('click',()=>{if(person==='worker'&&b.dataset.reason==='right'){act1=true;b.classList.add('correct');playRecording('a37')}check()}))
   let placedOrgans=0
   document.querySelectorAll<HTMLElement>('[data-organ-word]').forEach(word=>{
     word.addEventListener('dragstart',e=>e.dataTransfer?.setData('text/plain',word.dataset.organWord||''))
@@ -440,22 +448,22 @@ function render11(){
       if(name===target.dataset.organAnswer){
         target.classList.add('correct');target.querySelector('.target-gap')!.textContent=name
         document.querySelector(`[data-organ-word="${name}"]`)?.remove();placedOrgans++;checkOrgan()
-      }else playRecording('feedback-try-again')
+      }
     })
   })
-  function checkOrgan(){if(placedOrgans===4){act2=true;playRecording('screen-11-anatomy-success');check()}}
+  function checkOrgan(){if(placedOrgans===4){act2=true;playRecording('a01');check()}}
   function check(){if(act1&&act2){state.completed.screen11=true;save();const n=document.querySelector<HTMLButtonElement>('.nav-btn.next');if(n)n.disabled=false}}
 }
 function render12(){
-  shell(`<section class="assessment"><h2>النشاط الثالث: أصحح الخطأ</h2>${speaker('السؤال الثالث: انقر على الكلمة الخاطئة في كل جملة وأصلحها.','قراءة النشاط الثالث')}
+  shell(`<section class="assessment"><h2>النشاط الثالث: أصحح الخطأ</h2>${speaker('السؤال الثالث: انقر على الكلمة الخاطئة في كل جملة وأصلحها.','a39','قراءة النشاط الثالث')}
   <div class="correction"><p>نجدّد هواء الغرف <button class="wrong-word" type="button">أسبوعيا</button></p><div class="word-options"><button type="button" data-fix="good">يوميا</button><button type="button" data-fix="bad">أسبوعيا</button></div>
   <p>الحركة التنفسية تتكون من الحبس و <button class="wrong-word" type="button">الزفير</button></p><div class="word-options"><button type="button" data-fix="good">الشهيق</button><button type="button" data-fix="bad">الزفير</button></div></div><hr>
-  <h2>النشاط الرابع: حدّد الخطر واختر التصرف السليم</h2>${speaker('السؤال الرابع: انقر على موضع الخطر في الصورة، ثم اختر التصرف السليم لحماية الطفل النائم.','قراءة النشاط الرابع')}
+  <h2>النشاط الرابع: حدّد الخطر واختر التصرف السليم</h2>${speaker('السؤال الرابع: انقر على موضع الخطر في الصورة، ثم اختر التصرف السليم لحماية الطفل النائم.','a40','قراءة النشاط الرابع')}
   <div class="danger-room"><div class="bed">${icon('bed',72)}<span>طفل نائم</span></div><button class="kannon-hotspot" data-danger type="button" aria-label="الكانون قرب السرير">${icon('flame',38,'text-orange-700')}</button><span class="window-room">${icon('window',48,'text-sky-700')}</span></div><div class="danger-options"><button type="button" data-danger-answer="wrong">ترك الكانون كما هو</button><button type="button" data-danger-answer="right">إخراج الكانون وتهوية الغرفة</button></div></section>`)
   let fixed=0,danger=false,act4=false
-  document.querySelectorAll<HTMLButtonElement>('[data-fix]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.fix==='good'){fixed++;b.classList.add('correct');playRecording('screen-12-correct-word')}else playRecording('screen-12-wrong-word');check()}))
-  document.querySelector('[data-danger]')?.addEventListener('click',()=>{danger=true;document.querySelector('[data-danger]')?.classList.add('selected');playRecording('screen-12-danger-found')})
-  document.querySelectorAll<HTMLButtonElement>('[data-danger-answer]').forEach(b=>b.addEventListener('click',()=>{if(danger&&b.dataset.dangerAnswer==='right'){act4=true;b.classList.add('correct');playRecording('screen-12-safe-action')}else playRecording('screen-12-choose-safe-action');check()}))
+  document.querySelectorAll<HTMLButtonElement>('[data-fix]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.fix==='good'){fixed++;b.classList.add('correct');playRecording('a01')}check()}))
+  document.querySelector('[data-danger]')?.addEventListener('click',()=>{danger=true;document.querySelector('[data-danger]')?.classList.add('selected');playRecording('a41')})
+  document.querySelectorAll<HTMLButtonElement>('[data-danger-answer]').forEach(b=>b.addEventListener('click',()=>{if(danger&&b.dataset.dangerAnswer==='right'){act4=true;b.classList.add('correct');playRecording('a42')}check()}))
   function check(){if(fixed>=2&&act4){state.completed.screen12=true;save();const n=document.querySelector<HTMLButtonElement>('.nav-btn.next');if(n)n.disabled=false}}
 }
 function render13(){
