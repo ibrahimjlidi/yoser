@@ -7,7 +7,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['app-icon.svg'],
+      includeAssets: ['logo.png'],
       manifest: {
         name: 'اليُسر | Al Yosser',
         short_name: 'اليُسر',
@@ -20,9 +20,9 @@ export default defineConfig({
         theme_color: '#edf7fa',
         icons: [
           {
-            src: '/app-icon.svg',
-            sizes: 'any',
-            type: 'image/svg+xml',
+            src: '/logo.png',
+            sizes: '1254x1254',
+            type: 'image/png',
             purpose: 'any',
           },
         ],

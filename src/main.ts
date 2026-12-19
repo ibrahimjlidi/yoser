@@ -186,7 +186,7 @@ function header() {
   const modeLabel = teacherDiscussionMode ? 'إظهار النصوص' : 'عرض المشهد دون نصوص'
   const titleAudioId = headerAudioIds[state.screen] || 'a02'
   return `<header class="topbar backdrop-blur-xl"><button class="home-btn inline-flex items-center gap-2 transition-all duration-200" type="button" id="homeBtn">${icon('home',21)}<b>الرئيسية</b></button>
-    <div class="brand"><img class="brand-logo" src="${import.meta.env.BASE_URL}app-icon.svg" alt=""><div class="brand-copy"><strong>اليُسر | Al Yosser</strong><small>${screenTitles[state.screen]}</small></div></div>
+    <div class="brand"><img class="brand-logo" src="${import.meta.env.BASE_URL}logo.png" alt=""><div class="brand-copy"><strong>اليُسر | Al Yosser</strong><small>${screenTitles[state.screen]}</small></div></div>
     <button class="teacher-mode-btn inline-flex items-center justify-center gap-2 transition-all duration-200" type="button" id="teacherModeBtn" aria-label="${modeLabel}" aria-pressed="${teacherDiscussionMode}" title="${modeLabel}">${icon(teacherDiscussionMode?'eye-off':'eye',19)}<span class="teacher-mode-label">${modeLabel}</span></button>
     <button class="global-speaker transition-colors duration-200" type="button" data-audio-id="${titleAudioId}" title="الاستماع إلى تعليمات الشاشة" aria-label="الاستماع إلى تعليمات الشاشة">${icon('volume',22)}</button></header>`
 }
@@ -307,7 +307,7 @@ function renderCover() {
     <section class="cover-panel">
       <div class="cover-copy">
         <span class="cover-badge">${icon('sparkles',17)} الإيقاظ العلمي · السنة الثالثة ابتدائي</span>
-        <div class="cover-title"><img class="cover-logo" src="${import.meta.env.BASE_URL}app-icon.svg" alt=""><h1>اليُسر <span>| Al Yosser</span></h1></div>
+        <div class="cover-title"><img class="cover-logo" src="${import.meta.env.BASE_URL}logo.png" alt=""><h1>اليُسر <span>| Al Yosser</span></h1></div>
         <h2>مرحبًا يا صديقي!</h2>
         <p>هيا نبدأ رحلة ممتعة لاكتشاف كيف يتنفس جسمنا، خطوةً خطوة.</p>
         <div class="cover-steps" aria-label="مراحل التعلم"><span>تنبّأ</span><i></i><span>لاحِظ</span><i></i><span>فسّر</span></div>

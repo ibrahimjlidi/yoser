@@ -466,10 +466,15 @@ button:focus-visible, input:focus-visible {
 .icon-btn {
   width: 42px;
   height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   border: 1px solid #dce9e9;
   border-radius: 12px;
   background: #f2f8f7;
   font-size: 18px;
+  line-height: 1;
   transition: background .16s ease, transform .16s ease;
 }
 .icon-btn:hover { background: #e4f2f1; transform: translateY(-1px); }
