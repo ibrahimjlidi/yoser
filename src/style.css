@@ -775,11 +775,30 @@ button:focus-visible, input:focus-visible {
   .sort-board { grid-template-columns: minmax(0, 1fr) minmax(180px, 1.2fr) minmax(0, 1fr); }
 }
 
+@media (min-width: 761px) and (max-height: 700px) and (orientation: landscape) {
+  .app-shell { padding-top: 76px; padding-bottom: 78px; }
+  .screen { min-height: calc(100vh - 154px); padding-block: 8px; }
+  .portal-home, .lesson-grid { width: 100%; }
+  .welcome { padding-top: 0; }
+  .step-track { margin-bottom: 8px; padding-block: 6px; }
+  .portal-hero { min-height: 100px; padding-block: 8px; }
+  .portal-hero-art { height: min(96px, 17vh); }
+  .lesson-grid { gap: 12px; margin-block: 8px; }
+  .lesson-card { min-height: 0; display: grid; grid-template-columns: 68px minmax(0, 1fr); grid-template-areas: "number title" "image description" "cta cta"; align-items: center; justify-items: stretch; gap: 4px 10px; padding: 10px 14px; border-radius: 18px; }
+  .lesson-number { grid-area: number; justify-self: start; padding: 3px 9px; font-size: 12px; }
+  .lesson-icon { grid-area: image; width: 62px; height: 58px; justify-self: center; }
+  .lesson-card strong { grid-area: title; align-self: end; font-size: clamp(16px, 1.65vw, 20px); line-height: 1.35; text-align: right; }
+  .lesson-card small { grid-area: description; align-self: start; font-size: 12px; text-align: right; }
+  .lesson-cta { grid-area: cta; width: 100%; min-height: 34px; margin-top: 0; padding-block: 4px; font-size: 13px; }
+  .lock { inset-block-start: 7px; inset-inline-start: 8px; }
+}
+
 @media (max-height: 540px) and (orientation: landscape) {
   .app-shell { padding-top: 62px; padding-bottom: 68px; }
   .topbar { min-height: 56px; padding-block: 5px; }
   .home-btn, .global-speaker { min-height: 40px; }
   .bottombar { min-height: 60px; padding-block: 6px; }
+  .screen { min-height: calc(100vh - 122px); }
   .nav-btn { min-height: 44px; }
   .media-stage { min-height: 220px; }
   .welcome { padding-top: 0; }
