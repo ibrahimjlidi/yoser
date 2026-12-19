@@ -1,5 +1,5 @@
 import './style.css'
-import lungsIllustration from './assets/lungs.svg'
+import lungsIllustration from './assets/ln.png'
 import breathingLessonIllustration from './assets/breathing-lesson.svg'
 import healthyLessonIllustration from './assets/healthy-lesson.svg'
 import samiPhoto from './assets/sami-photo.png'
@@ -376,7 +376,7 @@ function render6(){
   shell(`<div class="question-banner"><span>مرحلة فسّر</span>${speaker('لقد اكتشفت الحقيقة بنفسك! تتكون الحركة التنفسية من شهيق وزفير؛ فالشهيق يدخل الهواء ويرفع الصدر، والزفير يخرج الهواء ويخفض الصدر. وبذلك يتجدد الهواء باستمرار داخل جسمنا.','a19')}</div>
   ${videoPlayer('فيديو تفسيري للتنفس','breathing','الحقيقة العلمية للشهيق والزفير')}
   <section class="compare"><h3>توقّعك والنتيجة الصحيحة</h3><div><strong>توقّعك:</strong><span>${state.prediction1||'لم يجر اختيار'} — ${state.prediction2||'لم يجر اختيار'}</span></div><div><strong>الصحيح:</strong><span>الصدر يرتفع عند دخول الهواء ويصبح التنفس أسرع بعد الجهد.</span></div></section>
-  <section class="drop-activity" data-drop-target="screen6"><h3>أكمِل الاستنتاج بسحب الكلمة المناسبة إلى مكانها الصحيح. ${speaker('أكمل الاستنتاج بسحب الكلمة المناسبة إلى مكانها الصحيح.','a18','تعليمة النشاط')}</h3><div class="fill-sentence"><span class="dropzone" data-answer="الشهيق"></span> يدخل الهواء ويرفع الصدر. <span class="dropzone" data-answer="الزفير"></span> يخرج الهواء ويخفض الصدر.</div><div class="word-bank">${['الشهيق','الزفير'].map(w=>`<button class="drag-word" draggable="true" data-word="${w}" type="button">${w}</button>`).join('')}</div></section>`)
+  <section class="drop-activity" data-drop-target="screen6"><h3>أكمِل الاستنتاج بسحب الكلمة المناسبة إلى مكانها الصحيح. ${speaker('أكمل الاستنتاج بسحب الكلمة المناسبة إلى مكانها الصحيح.','a18','تعليمة النشاط')}</h3><div class="fill-sentence"><span class="dropzone" data-answer="الشهيق"></span> يدخل الهواء ويرفع الصدر. <span class="dropzone" data-answer="الزفير"></span> يخرج الهواء ويخفض الصدر.</div><div class="word-bank">${['الشهيق','الزفير'].map(w=>`<button class="drag-word" draggable="true" data-word="${w}" type="button">${w}</button>`).join('')}</div>${retryFeedbackMarkup('screen6')}</section>`)
   setupDropActivity('screen6',['الشهيق','الزفير'],()=>{state.lesson2Unlocked=true;state.completed.screen6=true;save()})
 }
 function render7(){
@@ -413,40 +413,140 @@ function render10(){
   shell(`<div class="prediction-compare"><strong>توقّعك:</strong> ${state.lesson2Predictions.map(id=>names[id]).join('، ')||'لم يجر اختيار'} <span class="inline-flex items-center gap-2">${icon('check',18,'text-green-700')}النتيجة الصحيحة: الابتعاد عن الدخان والكانون والاستفادة من الهواء النقي</span>${speaker('للمحافظة على سلامة جهازنا التنفسي، يجب أن نتجنب التدخين والأماكن الملوثة، وألا نستعمل الكانون في غرفة مغلقة، وأن نجدد هواء الغرف يوميا ونمارس الرياضة.','a31','شرح القواعد الصحية')}</div>
   ${videoPlayer('القواعد الصحية للتنفس','healthy','القواعد الصحية لحماية الجهاز التنفسي')}
   <section class="sort-section"><h3>اسحب كل سلوك وضعه في السلة المناسبة: سلوكات مفيدة أو سلوكات مضرة. ${speaker('اسحب كل سلوك وضعه في السلة المناسبة: سلوكات مفيدة، أو سلوكات مضرة.','a30')}</h3>
-  <div class="sort-board"><div class="drop-basket good-basket" data-basket="good"><h4>✅ سلوكات مفيدة</h4></div><div class="behavior-bank">${[['تهوية الغرفة','good'],['ممارسة الرياضة','good'],['التدخين','bad'],['الجلوس قرب الدخان','bad'],['استخدام الكانون بغرفة مغلقة','bad']].map(([w,id])=>`<button class="drag-word" draggable="true" data-word="${w}" data-category="${id}" type="button">${w}</button>`).join('')}</div><div class="drop-basket bad-basket" data-basket="bad"><h4>❌ سلوكات مضرة</h4></div></div></section>`)
+  <div class="sort-board"><div class="drop-basket good-basket" data-basket="good"><h4>✅ سلوكات مفيدة</h4></div><div class="behavior-bank">${[['تهوية الغرفة','good'],['ممارسة الرياضة','good'],['التدخين','bad'],['الجلوس قرب الدخان','bad'],['استخدام الكانون بغرفة مغلقة','bad']].map(([w,id])=>`<button class="drag-word" draggable="true" data-word="${w}" data-category="${id}" type="button">${w}</button>`).join('')}</div><div class="drop-basket bad-basket" data-basket="bad"><h4>❌ سلوكات مضرة</h4></div></div>${retryFeedbackMarkup('screen10')}</section>`)
   setupSortActivity()
+}
+function retryFeedbackMarkup(id:string) {
+  return `<div class="activity-feedback" data-retry-feedback="${id}" role="status" aria-live="polite" hidden><span data-retry-message></span><button class="retry-btn" type="button" data-retry="${id}">${icon('rotate',17)}إعادة المحاولة</button></div>`
+}
+function showRetryFeedback(id:string,message:string,onRetry:()=>void) {
+  const feedback=document.querySelector<HTMLElement>(`[data-retry-feedback="${id}"]`)
+  const button=feedback?.querySelector<HTMLButtonElement>('[data-retry]')
+  if(!feedback||!button)return
+  feedback.querySelector<HTMLElement>('[data-retry-message]')!.textContent=message
+  feedback.hidden=false
+  button.onclick=()=>{feedback.hidden=true;onRetry()}
+}
+function hideRetryFeedback(id:string) {
+  const feedback=document.querySelector<HTMLElement>(`[data-retry-feedback="${id}"]`)
+  if(feedback)feedback.hidden=true
 }
 function setupDropActivity(key:string,answers:string[],onComplete:()=>void){
   const zones=[...document.querySelectorAll<HTMLElement>(`[data-drop-target="${key}"] .dropzone`)]
   const words=[...document.querySelectorAll<HTMLElement>(`[data-drop-target="${key}"] [data-word]`)]
-  words.forEach(word=>{word.addEventListener('dragstart',e=>e.dataTransfer?.setData('text/plain',word.dataset.word||''));word.addEventListener('click',()=>{const z=zones.find(x=>!x.textContent);if(z){z.textContent=word.textContent;z.classList.add('filled');word.remove()}check()})})
-  zones.forEach(z=>{z.addEventListener('dragover',e=>e.preventDefault());z.addEventListener('drop',e=>{e.preventDefault();const name=e.dataTransfer?.getData('text/plain')||'';const word=words.find(w=>w.dataset.word===name);if(word&&z.dataset.answer===name){z.textContent=name;z.classList.add('filled');word.remove();check()}})})
-  function check(){if(zones.every((z,i)=>z.textContent===answers[i])){state.completed[key==='screen6'?'screen6':'screen10']=true;onComplete();playRecording(key==='screen6'?'a21':'a33');const b=document.querySelector<HTMLButtonElement>('.nav-btn.next');if(b)b.disabled=false}}
+  const bank=document.querySelector<HTMLElement>(`[data-drop-target="${key}"] .word-bank`)!
+  const reset=()=>{
+    zones.forEach(zone=>{zone.textContent='';zone.classList.remove('filled')})
+    bank.append(...words)
+  }
+  const wrong=()=>showRetryFeedback(key,'ليست هذه الكلمة المناسبة هنا. أعد المحاولة.',reset)
+  words.forEach(word=>{
+    word.addEventListener('dragstart',e=>e.dataTransfer?.setData('text/plain',word.dataset.word||''))
+    word.addEventListener('click',()=>{
+      const zone=zones.find(item=>!item.textContent)
+      if(!zone)return
+      if(zone.dataset.answer!==word.dataset.word){wrong();return}
+      place(zone,word.dataset.word!,word)
+    })
+  })
+  zones.forEach(zone=>{
+    zone.addEventListener('dragover',e=>e.preventDefault())
+    zone.addEventListener('drop',e=>{
+      e.preventDefault()
+      const name=e.dataTransfer?.getData('text/plain')||''
+      const word=words.find(item=>item.dataset.word===name)
+      if(!word)return
+      if(zone.dataset.answer!==name){wrong();return}
+      place(zone,name,word)
+    })
+  })
+  function place(zone:HTMLElement,name:string,word:HTMLElement){
+    if(zone.textContent)return
+    zone.textContent=name
+    zone.classList.add('filled')
+    word.remove()
+    hideRetryFeedback(key)
+    check()
+  }
+  function check(){if(zones.every((z,i)=>z.textContent===answers[i])){hideRetryFeedback(key);state.completed[key==='screen6'?'screen6':'screen10']=true;onComplete();playRecording(key==='screen6'?'a21':'a33');const b=document.querySelector<HTMLButtonElement>('.nav-btn.next');if(b)b.disabled=false}}
 }
 function setupSortActivity(){
   let placed=0
-  document.querySelectorAll<HTMLElement>('[data-word][data-category]').forEach(word=>{
+  const words=[...document.querySelectorAll<HTMLElement>('[data-word][data-category]')]
+  const bank=document.querySelector<HTMLElement>('.behavior-bank')!
+  const reset=()=>{
+    placed=0
+    words.forEach(word=>{word.classList.remove('placed');bank.append(word)})
+  }
+  words.forEach(word=>{
     word.addEventListener('dragstart',e=>e.dataTransfer?.setData('text/plain',word.dataset.word||''))
     word.addEventListener('click',()=>move(word))
   })
-  document.querySelectorAll<HTMLElement>('[data-basket]').forEach(b=>{b.addEventListener('dragover',e=>e.preventDefault());b.addEventListener('drop',e=>{e.preventDefault();const name=e.dataTransfer?.getData('text/plain')||'';const w=[...document.querySelectorAll<HTMLElement>('[data-word][data-category]')].find(x=>x.dataset.word===name);if(w)move(w,b.dataset.basket!)})})
-  function move(word:HTMLElement,chosen?:string){const target=chosen||(word.dataset.category==='good'?'good':'bad');if((word.dataset.category=== 'good')=== (target==='good')){const basket=document.querySelector<HTMLElement>(`[data-basket="${target}"]`)!;basket.appendChild(word);word.classList.add('placed');placed++;if(placed===5){state.completed.screen10=true;save();const b=document.querySelector<HTMLButtonElement>('.nav-btn.next');if(b)b.disabled=false;playRecording('a33')}else playRecording('a01')}}
+  document.querySelectorAll<HTMLElement>('[data-basket]').forEach(b=>{b.addEventListener('dragover',e=>e.preventDefault());b.addEventListener('drop',e=>{e.preventDefault();const name=e.dataTransfer?.getData('text/plain')||'';const w=words.find(x=>x.dataset.word===name);if(w)move(w,b.dataset.basket!)})})
+  function move(word:HTMLElement,chosen?:string){
+    const target=chosen||(word.dataset.category==='good'?'good':'bad')
+    if((word.dataset.category==='good')!==(target==='good')){
+      showRetryFeedback('screen10','هذا السلوك لا يناسب هذه السلة. أعد المحاولة.',reset)
+      return
+    }
+    const basket=document.querySelector<HTMLElement>(`[data-basket="${target}"]`)!
+    basket.appendChild(word)
+    word.classList.add('placed')
+    placed++
+    hideRetryFeedback('screen10')
+    if(placed===5){state.completed.screen10=true;save();const b=document.querySelector<HTMLButtonElement>('.nav-btn.next');if(b)b.disabled=false;playRecording('a33')}
+    else playRecording('a01')
+  }
 }
 function render11(){
   shell(`<section class="assessment"><h2>النشاط الأول: اختر من يحتاج هواءً أكثر</h2>${speaker('السؤال الأول: اختر من يحتاج إلى كمية أكبر من الهواء: العامل الذي يرفع الأثقال، أم الرجل الواقف بهدوء؟ ثم اختر التعليل المناسب.','a35','قراءة السؤال الأول')}
   <div class="person-grid"><button class="person-card" data-person="worker" type="button"><span class="person-icon">${icon('dumbbell',54)}</span><strong>عامل يرفع أثقالاً</strong></button><button class="person-card" data-person="man" type="button"><span class="person-icon">${icon('person',54)}</span><strong>رجل واقف بهدوء</strong></button></div>
-  <div class="reason-options"><button type="button" data-reason="wrong">لأنه أقل حركة</button><button type="button" data-reason="right">لأن المجهود العضلي يحتاج هواءً أكثر</button></div><hr>
+  <div class="reason-options"><button type="button" data-reason="wrong">لأنه أقل حركة</button><button type="button" data-reason="right">لأن المجهود العضلي يحتاج هواءً أكثر</button></div>${retryFeedbackMarkup('screen11-q1')}<hr>
   <h2>النشاط الثاني: ضع أسماء أعضاء الجهاز التنفسي</h2>${speaker('السؤال الثاني: اسحب كل اسم من أسماء أعضاء الجهاز التنفسي إلى مكانه الصحيح على الرسم: الأنف، الفم، القصبة الهوائية، الرئتان.','a36','قراءة السؤال الثاني')}
-  <section class="organ-drop"><div class="body-outline"><img class="body-art" src="${respiratorySystemIllustration}" alt="رسم لجسم الإنسان يوضح الرئتين والقصبة الهوائية"><div class="mouth">الفم</div><div class="nose">الأنف</div><div class="trachea-label">القصبة</div><div class="lung-label left">الرئتان</div><div class="lung-label right">الرئتان</div></div><div class="organ-targets">${['الأنف','الفم','القصبة الهوائية','الرئتان'].map(w=>`<button class="organ-target" data-organ-answer="${w}" type="button">${w}<span class="target-gap"></span></button>`).join('')}</div></section><div class="organ-bank">${['الأنف','الفم','القصبة الهوائية','الرئتان'].map(w=>`<button class="drag-word organ-word" draggable="true" data-organ-word="${w}" type="button">${w}</button>`).join('')}</div></section>`)
+  <section class="organ-drop"><div class="body-outline"><img class="body-art" src="${respiratorySystemIllustration}" alt="رسم لجسم الإنسان يوضح الرئتين والقصبة الهوائية"><div class="mouth">الفم</div><div class="nose">الأنف</div><div class="trachea-label">القصبة</div><div class="lung-label left">الرئتان</div><div class="lung-label right">الرئتان</div></div><div class="organ-targets">${['الأنف','الفم','القصبة الهوائية','الرئتان'].map(w=>`<button class="organ-target" data-organ-answer="${w}" type="button">${w}<span class="target-gap"></span></button>`).join('')}</div></section><div class="organ-bank">${['الأنف','الفم','القصبة الهوائية','الرئتان'].map(w=>`<button class="drag-word organ-word" draggable="true" data-organ-word="${w}" type="button">${w}</button>`).join('')}</div>${retryFeedbackMarkup('screen11-q2')}</section>`)
   let person='',act1=false,act2=false
-  document.querySelectorAll<HTMLButtonElement>('[data-person]').forEach(b=>b.addEventListener('click',()=>{person=b.dataset.person||'';document.querySelectorAll('[data-person]').forEach(x=>x.classList.remove('selected'));b.classList.add('selected')}))
-  document.querySelectorAll<HTMLButtonElement>('[data-reason]').forEach(b=>b.addEventListener('click',()=>{if(person==='worker'&&b.dataset.reason==='right'){act1=true;b.classList.add('correct');playRecording('a37')}check()}))
+  document.querySelectorAll<HTMLButtonElement>('[data-person]').forEach(b=>b.addEventListener('click',()=>{
+    person=b.dataset.person||''
+    document.querySelectorAll('[data-person]').forEach(x=>x.classList.remove('selected'))
+    b.classList.add('selected')
+    hideRetryFeedback('screen11-q1')
+    if(person!=='worker')showRetryFeedback('screen11-q1','العامل الذي يرفع الأثقال يحتاج إلى هواء أكثر. أعد المحاولة.',()=>{
+      person=''
+      document.querySelectorAll('[data-person]').forEach(x=>x.classList.remove('selected'))
+    })
+  }))
+  document.querySelectorAll<HTMLButtonElement>('[data-reason]').forEach(b=>b.addEventListener('click',()=>{
+    if(person==='worker'&&b.dataset.reason==='right'){
+      act1=true
+      b.classList.add('correct')
+      hideRetryFeedback('screen11-q1')
+      playRecording('a37')
+    }else{
+      showRetryFeedback('screen11-q1','اختر العامل الذي يبذل مجهودًا، ثم حدّد التعليل الصحيح.',()=>{
+        person=''
+        document.querySelectorAll('[data-person]').forEach(x=>x.classList.remove('selected'))
+        document.querySelectorAll('[data-reason]').forEach(x=>x.classList.remove('correct'))
+      })
+    }
+    check()
+  }))
   let placedOrgans=0
-  document.querySelectorAll<HTMLElement>('[data-organ-word]').forEach(word=>{
+  const organWords=[...document.querySelectorAll<HTMLElement>('[data-organ-word]')]
+  const organBank=document.querySelector<HTMLElement>('.organ-bank')!
+  const resetOrgans=()=>{
+    placedOrgans=0
+    act2=false
+    document.querySelectorAll<HTMLElement>('[data-organ-answer]').forEach(target=>{
+      target.classList.remove('correct')
+      target.querySelector('.target-gap')!.textContent=''
+    })
+    organWords.forEach(word=>organBank.append(word))
+  }
+  organWords.forEach(word=>{
     word.addEventListener('dragstart',e=>e.dataTransfer?.setData('text/plain',word.dataset.organWord||''))
     word.addEventListener('click',()=>{
       const target=document.querySelector<HTMLElement>(`[data-organ-answer="${word.dataset.organWord}"]`)
-      if(target){target.classList.add('correct');target.querySelector('.target-gap')!.textContent=word.dataset.organWord||'';word.remove();placedOrgans++;checkOrgan()}
+      if(target){target.classList.add('correct');target.querySelector('.target-gap')!.textContent=word.dataset.organWord||'';word.remove();placedOrgans++;hideRetryFeedback('screen11-q2');checkOrgan()}
     })
   })
   document.querySelectorAll<HTMLElement>('[data-organ-answer]').forEach(target=>{
@@ -454,9 +554,12 @@ function render11(){
     target.addEventListener('drop',e=>{
       e.preventDefault()
       const name=e.dataTransfer?.getData('text/plain')||''
-      if(name===target.dataset.organAnswer){
+      if(name&&name!==target.dataset.organAnswer){
+        showRetryFeedback('screen11-q2','هذا العضو لا يناسب الموضع المحدد. أعد المحاولة.',resetOrgans)
+      }else if(name===target.dataset.organAnswer){
         target.classList.add('correct');target.querySelector('.target-gap')!.textContent=name
         document.querySelector(`[data-organ-word="${name}"]`)?.remove();placedOrgans++;checkOrgan()
+        hideRetryFeedback('screen11-q2')
       }
     })
   })
@@ -465,15 +568,56 @@ function render11(){
 }
 function render12(){
   shell(`<section class="assessment"><h2>النشاط الثالث: أصحح الخطأ</h2>${speaker('السؤال الثالث: انقر على الكلمة الخاطئة في كل جملة وأصلحها.','a39','قراءة النشاط الثالث')}
-  <div class="correction"><p>نجدّد هواء الغرف <button class="wrong-word" type="button">أسبوعيا</button></p><div class="word-options"><button type="button" data-fix="good">يوميا</button><button type="button" data-fix="bad">أسبوعيا</button></div>
-  <p>الحركة التنفسية تتكون من الحبس و <button class="wrong-word" type="button">الزفير</button></p><div class="word-options"><button type="button" data-fix="good">الشهيق</button><button type="button" data-fix="bad">الزفير</button></div></div><hr>
+  <div class="correction">
+    <div class="correction-question" data-fix-question="daily"><p>نجدّد هواء الغرف <button class="wrong-word" type="button">أسبوعيا</button></p><div class="word-options"><button type="button" data-fix="good">يوميا</button><button type="button" data-fix="bad">أسبوعيا</button></div>${retryFeedbackMarkup('screen12-daily')}</div>
+    <div class="correction-question" data-fix-question="breath"><p>الحركة التنفسية تتكون من الحبس و <button class="wrong-word" type="button">الزفير</button></p><div class="word-options"><button type="button" data-fix="good">الشهيق</button><button type="button" data-fix="bad">الزفير</button></div>${retryFeedbackMarkup('screen12-breath')}</div>
+  </div><hr>
   <h2>النشاط الرابع: حدّد الخطر واختر التصرف السليم</h2>${speaker('السؤال الرابع: انقر على موضع الخطر في الصورة، ثم اختر التصرف السليم لحماية الطفل النائم.','a40','قراءة النشاط الرابع')}
-  <div class="danger-room"><div class="bed">${icon('bed',72)}<span>طفل نائم</span></div><button class="kannon-hotspot" data-danger type="button" aria-label="الكانون قرب السرير">${icon('flame',38,'text-orange-700')}</button><span class="window-room">${icon('window',48,'text-sky-700')}</span></div><div class="danger-options"><button type="button" data-danger-answer="wrong">ترك الكانون كما هو</button><button type="button" data-danger-answer="right">إخراج الكانون وتهوية الغرفة</button></div></section>`)
-  let fixed=0,danger=false,act4=false
-  document.querySelectorAll<HTMLButtonElement>('[data-fix]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.fix==='good'){fixed++;b.classList.add('correct');playRecording('a01')}check()}))
-  document.querySelector('[data-danger]')?.addEventListener('click',()=>{danger=true;document.querySelector('[data-danger]')?.classList.add('selected');playRecording('a41')})
-  document.querySelectorAll<HTMLButtonElement>('[data-danger-answer]').forEach(b=>b.addEventListener('click',()=>{if(danger&&b.dataset.dangerAnswer==='right'){act4=true;b.classList.add('correct');playRecording('a42')}check()}))
-  function check(){if(fixed>=2&&act4){state.completed.screen12=true;save();const n=document.querySelector<HTMLButtonElement>('.nav-btn.next');if(n)n.disabled=false}}
+  <div class="danger-room"><div class="bed">${icon('bed',72)}<span>طفل نائم</span></div><button class="kannon-hotspot" data-danger type="button" aria-label="الكانون قرب السرير">${icon('flame',38,'text-orange-700')}</button><span class="window-room">${icon('window',48,'text-sky-700')}</span></div><div class="danger-options"><button type="button" data-danger-answer="wrong">ترك الكانون كما هو</button><button type="button" data-danger-answer="right">إخراج الكانون وتهوية الغرفة</button></div>${retryFeedbackMarkup('screen12-danger')}</section>`)
+  const fixed=new Set<string>()
+  let danger=false,act4=false
+  document.querySelectorAll<HTMLButtonElement>('[data-fix]').forEach(button=>button.addEventListener('click',()=>{
+    const question=button.closest<HTMLElement>('[data-fix-question]')!
+    const id=question.dataset.fixQuestion!
+    if(fixed.has(id))return
+    if(button.dataset.fix==='good'){
+      fixed.add(id)
+      question.querySelector<HTMLButtonElement>('.wrong-word')!.textContent=button.textContent
+      button.classList.add('correct')
+      hideRetryFeedback(`screen12-${id}`)
+      playRecording('a01')
+    }else{
+      showRetryFeedback(`screen12-${id}`,'هذه ليست الكلمة الصحيحة. أعد المحاولة.',()=>{
+        question.querySelector<HTMLButtonElement>('.wrong-word')!.textContent=id==='daily'?'أسبوعيا':'الزفير'
+        question.querySelectorAll('[data-fix]').forEach(option=>option.classList.remove('correct'))
+        fixed.delete(id)
+      })
+    }
+    check()
+  }))
+  document.querySelector('[data-danger]')?.addEventListener('click',()=>{
+    danger=true
+    document.querySelector('[data-danger]')?.classList.add('selected')
+    hideRetryFeedback('screen12-danger')
+    playRecording('a41')
+  })
+  document.querySelectorAll<HTMLButtonElement>('[data-danger-answer]').forEach(button=>button.addEventListener('click',()=>{
+    if(danger&&button.dataset.dangerAnswer==='right'){
+      act4=true
+      button.classList.add('correct')
+      hideRetryFeedback('screen12-danger')
+      playRecording('a42')
+    }else{
+      showRetryFeedback('screen12-danger','انقر على الكانون قرب السرير ثم اختر التصرف السليم.',()=>{
+        danger=false
+        act4=false
+        document.querySelector('[data-danger]')?.classList.remove('selected')
+        document.querySelectorAll('[data-danger-answer]').forEach(option=>option.classList.remove('correct'))
+      })
+    }
+    check()
+  }))
+  function check(){if(fixed.size===2&&act4){state.completed.screen12=true;save();const n=document.querySelector<HTMLButtonElement>('.nav-btn.next');if(n)n.disabled=false}}
 }
 function render13(){
   const score=Math.min(10,(state.completed.screen6?2:0)+(state.completed.screen10?2:0)+(state.completed.screen11?3:0)+(state.completed.screen12?3:0))
