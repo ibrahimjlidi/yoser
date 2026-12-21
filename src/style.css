@@ -456,6 +456,31 @@ button:focus-visible, input:focus-visible {
 .media-stage.inhale-state .breathing-motion b { transform: translateY(-12px); }
 .media-stage.exhale-state .breathing-motion img { transform: translateY(5px) scale(.9); }
 .media-stage.exhale-state .breathing-motion b { transform: translateY(12px); color: #d47743; }
+.breathing-hint {
+  position: absolute;
+  z-index: 4;
+  top: 12px;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 2px solid #b7e5f1;
+  border-radius: 999px;
+  background: #f0fbff;
+  color: #176b8a;
+  font-size: clamp(13px, 2.2vw, 17px);
+  font-weight: 900;
+  white-space: nowrap;
+  visibility: hidden;
+  opacity: 0;
+  transform: translate(-50%, -5px);
+  transition: opacity .2s ease, transform .2s ease, visibility .2s ease;
+}
+.breathing-hint b { font-size: 24px; line-height: .8; }
+.media-stage.inhale-state .breathing-hint,
+.media-stage.exhale-state .breathing-hint { visibility: visible; opacity: 1; transform: translate(-50%, 0); }
+.media-stage.exhale-state .breathing-hint { border-color: #f2c5a9; background: #fff7f1; color: #9c502b; }
 .breathing-airflow {
   position: absolute;
   z-index: 3;
@@ -472,9 +497,9 @@ button:focus-visible, input:focus-visible {
 .media-stage.exhale-state .breathing-airflow { visibility: visible; opacity: 1; }
 .breathing-airflow path {
   fill: none;
-  stroke-width: 1.3;
+  stroke-width: 2;
   stroke-linecap: round;
-  stroke-dasharray: 3 2.5;
+  stroke-dasharray: 5 2;
 }
 .media-stage.inhale-state .airflow-in {
   stroke: #258eae;
