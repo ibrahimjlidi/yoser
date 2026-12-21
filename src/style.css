@@ -419,6 +419,72 @@ button:focus-visible, input:focus-visible {
     linear-gradient(#def1f3 0 60%, #c7dfd2 60% 100%);
 }
 .media-stage.has-video { background: #10232b; }
+.breathing-motion {
+  position: absolute;
+  z-index: 2;
+  top: 62%;
+  left: 50%;
+  width: clamp(112px, 24vw, 176px);
+  visibility: hidden;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: opacity .25s ease, visibility .25s ease;
+}
+.media-stage.inhale-state .breathing-motion,
+.media-stage.exhale-state .breathing-motion { visibility: visible; opacity: 1; }
+.breathing-motion img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  transform-origin: 50% 70%;
+  transition: transform .7s cubic-bezier(.2,.8,.2,1);
+  filter: drop-shadow(0 3px 5px rgba(18, 68, 87, .2));
+}
+.breathing-motion b {
+  position: absolute;
+  top: 50%;
+  left: -20px;
+  color: #2489a3;
+  font-size: 38px;
+  line-height: 1;
+  transition: transform .6s ease, color .3s ease;
+  text-shadow: 0 1px 4px rgba(255,255,255,.9);
+}
+.media-stage.inhale-state .breathing-motion img { transform: translateY(-5px) scale(1.12); }
+.media-stage.inhale-state .breathing-motion b { transform: translateY(-12px); }
+.media-stage.exhale-state .breathing-motion img { transform: translateY(5px) scale(.9); }
+.media-stage.exhale-state .breathing-motion b { transform: translateY(12px); color: #d47743; }
+.breathing-airflow {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s ease, visibility .25s ease;
+}
+.media-stage.inhale-state .breathing-airflow,
+.media-stage.exhale-state .breathing-airflow { visibility: visible; opacity: 1; }
+.breathing-airflow path {
+  fill: none;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-dasharray: 3 2.5;
+}
+.media-stage.inhale-state .airflow-in {
+  stroke: #258eae;
+  animation: airflow-flow .8s linear infinite;
+}
+.media-stage.exhale-state .airflow-out {
+  stroke: #dd8051;
+  animation: airflow-flow .8s linear infinite;
+}
+@keyframes airflow-flow { to { stroke-dashoffset: -11; } }
 .scene-video {
   position: absolute;
   inset: 0;
@@ -508,7 +574,10 @@ button:focus-visible, input:focus-visible {
 .challenge h2 { margin: 0 0 8px; font-size: clamp(18px, 2.4vw, 23px); line-height: 1.65; }
 .prediction-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .prediction-list fieldset { min-width: 0; padding: 15px; border: 1px solid var(--line); border-radius: 19px; background: #fff; box-shadow: 0 8px 22px rgba(32,77,88,.045); }
-.prediction-list legend { max-width: 100%; padding: 7px 13px; border-radius: 999px; background: #edf6f6; font-weight: 800; }
+.prediction-list legend { width: 100%; max-width: 100%; min-height: 58px; display: flex; align-items: center; gap: 9px; padding: 5px 9px; border-radius: 15px; background: #edf6f6; font-weight: 800; }
+.prediction-list legend > span { flex: 1; min-width: 0; }
+.prediction-question-image { width: clamp(48px, 7vw, 68px); height: clamp(48px, 7vw, 68px); flex: 0 0 auto; border-radius: 12px; background: #f4f7f5; object-fit: contain; }
+.prediction-list legend .speaker { min-height: 36px; margin: 0; padding: 4px 8px; gap: 4px; white-space: nowrap; }
 .choice { min-height: 55px; display: flex; align-items: center; gap: 10px; margin: 9px 0; padding: 8px 12px; border: 2px solid #e0ebeb; border-radius: 14px; background: #fff; font-size: 17px; transition: background .16s ease, border-color .16s ease; }
 .choice:has(input:checked) { border-color: #55aebf; background: #edf8f8; }
 .choice input { width: 21px; height: 21px; margin: 0; accent-color: var(--teal); }
@@ -710,7 +779,10 @@ button:focus-visible, input:focus-visible {
   .prediction-list, .counter-layout { grid-template-columns: minmax(0, 1fr); }
   .prediction-list { gap: 9px; }
   .prediction-list fieldset { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 10px; }
-  .prediction-list legend { grid-column: 1 / -1; margin-bottom: 2px; padding: 6px 10px; font-size: 14px; }
+  .prediction-list legend { grid-column: 1 / -1; margin-bottom: 2px; padding: 5px 8px; font-size: 14px; }
+  .prediction-question-image { width: 48px; height: 48px; }
+  .prediction-list legend .speaker { min-height: 34px; padding: 4px 7px; }
+  .prediction-list legend .speaker span { display: none; }
   .choice { min-width: 0; min-height: 76px; flex-direction: column; justify-content: center; gap: 4px; margin: 0; padding: 6px 3px; text-align: center; font-size: 12px; line-height: 1.3; }
   .choice input { width: 18px; height: 18px; }
   .choice span { width: 24px; height: 24px; }

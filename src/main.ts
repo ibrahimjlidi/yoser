@@ -8,18 +8,21 @@ import cityCountryScene from './assets/city-country-scene.svg'
 import runnerScene from './assets/runner-scene.svg'
 import healthyHabitsScene from './assets/healthy-habits-scene.svg'
 import respiratorySystemIllustration from './assets/respiratory-system.svg'
-
-type State = {
-  screen: number
-  lesson2Unlocked: boolean
-  prediction1: string
-  prediction2: string
-  lesson2Predictions: string[]
-  completed: Record<string, boolean>
-  normalBreathCount: number
-  score: number
-  [key: string]: unknown
-}
+import type { IconName, PageContext, State } from './pages/types'
+import { renderScreen0 } from './pages/screen-0'
+import { renderScreen1 } from './pages/screen-1'
+import { renderScreen2 } from './pages/screen-2'
+import { renderScreen3 } from './pages/screen-3'
+import { renderScreen4 } from './pages/screen-4'
+import { renderScreen5 } from './pages/screen-5'
+import { renderScreen6 } from './pages/screen-6'
+import { renderScreen7 } from './pages/screen-7'
+import { renderScreen8 } from './pages/screen-8'
+import { renderScreen9 } from './pages/screen-9'
+import { renderScreen10 } from './pages/screen-10'
+import { renderScreen11 } from './pages/screen-11'
+import { renderScreen12 } from './pages/screen-12'
+import { renderScreen13 } from './pages/screen-13'
 
 const defaults: State = {
   screen: 1, lesson2Unlocked: false, prediction1: '', prediction2: '',
@@ -45,13 +48,6 @@ const headerAudioIds: Record<number, string> = {
   1:'a02', 2:'a04', 3:'a06', 4:'a11', 5:'a14', 6:'a20', 7:'a22',
   8:'a24', 9:'a26', 10:'a32', 11:'a34', 12:'a38', 13:'a43',
 }
-
-type IconName =
-  | 'home' | 'volume' | 'rotate' | 'play' | 'pause' | 'expand'
-  | 'arrow-left' | 'arrow-right' | 'lock' | 'unlock' | 'wind'
-  | 'arrow-up' | 'arrow-down' | 'cigarette' | 'flame' | 'tree'
-  | 'window' | 'bed' | 'award' | 'sparkles' | 'check' | 'clock' | 'volume-off'
-  | 'dumbbell' | 'person' | 'leaf' | 'eye' | 'eye-off'
 
 const iconShapes: Record<IconName, string> = {
   home: '<path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/>',
@@ -282,141 +278,6 @@ function setupMedia(stage:HTMLElement) {
   range.addEventListener('input',()=>{if(video.readyState>0)video.currentTime=Number(range.value)})
   card.querySelector('[data-media-full]')?.addEventListener('click',()=>{if(stage.requestFullscreen)stage.requestFullscreen()})
 }
-function render() {
-  switch (state.screen) {
-    case 0: renderCover(); break
-    case 1: render1(); break
-    case 2: render2(); break
-    case 3: render3(); break
-    case 4: render4(); break
-    case 5: render5(); break
-    case 6: render6(); break
-    case 7: render7(); break
-    case 8: render8(); break
-    case 9: render9(); break
-    case 10: render10(); break
-    case 11: render11(); break
-    case 12: render12(); break
-    case 13: render13(); break
-  }
-}
-
-function renderCover() {
-  app.innerHTML=`<main class="cover-page" dir="rtl">
-    <div class="cover-glow cover-glow-one" aria-hidden="true"></div>
-    <div class="cover-glow cover-glow-two" aria-hidden="true"></div>
-    <section class="cover-panel">
-      <div class="cover-copy">
-        <span class="cover-badge">${icon('sparkles',17)} الإيقاظ العلمي · السنة الثالثة ابتدائي</span>
-        <div class="cover-title"><img class="cover-logo" src="${import.meta.env.BASE_URL}logo.png" alt=""><h1>اليُسر <span>| Al Yosser</span></h1></div>
-        <h2>مرحبًا يا صديقي!</h2>
-        <p>هيا نبدأ رحلة ممتعة لاكتشاف كيف يتنفس جسمنا، خطوةً خطوة.</p>
-        <div class="cover-steps" aria-label="مراحل التعلم"><span>تنبّأ</span><i></i><span>لاحِظ</span><i></i><span>فسّر</span></div>
-        <button class="cover-start inline-flex items-center justify-center gap-3 transition-all duration-200" id="enterApp" type="button">ابدأ الرحلة ${icon('arrow-left',21,'text-white')}</button>
-      </div>
-      <div class="cover-art">
-        <div class="cover-art-orbit" aria-hidden="true"></div>
-        <img src="${lungsIllustration}" alt="رسم توضيحي للرئتين والجهاز التنفسي">
-        <span class="cover-leaf cover-leaf-one" aria-hidden="true">${icon('leaf',26,'text-green-700')}</span>
-        <span class="cover-leaf cover-leaf-two" aria-hidden="true">${icon('wind',24,'text-yosser-teal')}</span>
-      </div>
-    </section>
-  </main>`
-  document.querySelector<HTMLButtonElement>('#enterApp')?.addEventListener('click',()=>{
-    goScreen(1)
-  })
-}
-
-function render1(){
-  shell(`<section class="welcome portal-home">
-  <div class="portal-hero">
-    <div class="portal-hero-copy"><div class="portal-title">${icon('leaf',20)}<h1>علم الأحياء: التنفس</h1></div><p>اكتشف كيف يتنفس جسمك</p>${speaker('مرحبا بك يا صديقي في محور التنفس! اضغط على الدرس الأول حركات القفص الصدري لتبدأ رحلة الاكتشاف.','a02','صوت ترحيبي')}</div>
-    <img class="portal-hero-art" src="${lungsIllustration}" alt="رسم توضيحي للرئتين والقفص الصدري">
-  </div>
-  <div class="lesson-grid">
-    <button class="lesson-card" id="lesson1" type="button"><span class="lesson-number">الدرس 1</span><img class="lesson-icon" src="${lesson1Illustration}" alt="" aria-hidden="true"><strong>حركات القفص الصدري<br>(الشهيق والزفير)</strong><small>تعلم آلية التنفس وحركات الصدر</small><span class="lesson-cta">ابدأ الدرس 1 ${icon('arrow-left',17,'text-white')}</span></button>
-    <button class="lesson-card locked ${state.lesson2Unlocked?'unlocked':''}" id="lesson2" type="button"><span class="lock">${icon(state.lesson2Unlocked?'unlock':'lock',26)}</span><span class="lesson-number">الدرس 2</span><img class="lesson-icon" src="${lesson2Illustration}" alt="" aria-hidden="true"><strong>القواعد الصحيّة للتنفس</strong><small>${state.lesson2Unlocked?'الدرس متاح الآن':'كيف نحافظ على سلامة جهازنا التنفسي؟'}</small><span class="lesson-cta">${state.lesson2Unlocked?'ابدأ الدرس 2':'يُفتح بعد إتمام الدرس الأول'}${state.lesson2Unlocked?icon('arrow-left',17,'text-white'):''}</span></button>
-  </div></section>`)
-  document.querySelector('#lesson1')?.addEventListener('click',()=>{goScreen(2);playRecording('a02')})
-  document.querySelector('#lesson2')?.addEventListener('click',()=>{if(state.lesson2Unlocked)goScreen(7);else playRecording('a03')})
-}
-function render2(){
-  shell(`<div class="question-banner"><span>وضعية الانطلاق</span>${speaker('مرحبا يا أصدقاء! انظروا إلى سامي في هذا الفيديو. لقد قرر أن يغلق فمه ويمسك أنفه بيده ليمنع الهواء من الدخول، لكنه شعر بضيق وسارع لفتح فمه.','a05')}</div>
-  ${videoPlayer('وضعية الانطلاق','swimmer','سامي يحبس نفسه ثم يفتح فمه')}
-  <article class="challenge"><h2>لماذا لا يستطيع سامي البقاء طويلا مغلق الفم والأنف؟</h2>${speaker('لماذا لا يستطيع سامي البقاء طويلا مغلق الفم والأنف؟','a04')}</article>`)
-}
-function render3(){
-  shell(`<div class="question-banner"><span>مرحلة تنبّأ</span>${speaker('توقّع قبل أن تجرّب: ضع يدك على صدرك وتنفس بعمق. ماذا يحدث لصدرك عندما يدخل الهواء إلى جسمك؟ يرتفع صدري، أم ينخفض صدري، أم لا يتحرك؟','a07')}</div>
-  <section class="prediction-list"><fieldset><legend>ماذا يحدث للصدر عند دخول الهواء؟</legend>${['يرتفع الصدر','ينخفض الصدر','لا يتحرك الصدر'].map((x,i)=>`<label class="choice"><input type="radio" name="p1" value="${x}" ${state.prediction1===x?'checked':''}><span>${i+1}</span>${x}</label>`).join('')}</fieldset>
-  <fieldset><legend>سرعة التنفس بعد الركض؟ ${speaker('حسب توقعك، بعد الركض واللعب، كيف يصبح عدد حركات تنفسك؟ أسرع وأكثر، أم أبطأ وأقل، أم لا يتغير؟','a08','قراءة السؤال الثاني')}</legend>${['أسرع وأكثر','أبطأ وأقل','لا يتغير'].map((x,i)=>`<label class="choice"><input type="radio" name="p2" value="${x}" ${state.prediction2===x?'checked':''}><span>${i+1}</span>${x}</label>`).join('')}</fieldset></section>
-  <button class="primary wide" id="confirmPrediction" type="button" ${state.prediction1&&state.prediction2?'':'disabled'}>تأكيد التوقّع</button>`)
-  document.querySelectorAll<HTMLInputElement>('input[name="p1"]').forEach(el=>el.addEventListener('change',()=>{state.prediction1=el.value;save();render()}))
-  document.querySelectorAll<HTMLInputElement>('input[name="p2"]').forEach(el=>el.addEventListener('change',()=>{state.prediction2=el.value;save();render()}))
-  document.querySelector('#confirmPrediction')?.addEventListener('click',()=>{state.completed.screen3=true;save();goScreen(4);playRecording('a09')})
-}
-function render4(){
-  shell(`<div class="question-banner"><span>مرحلة لاحِظ – الج2</span>${speaker('الآن لاحظ جيدًا حركة القفص الصدري والرئتين. اضغط على زر الشهيق، ثم على زر الزفير، وشاهد ماذا يحدث!','a10')}</div>
-  ${videoPlayer('القفص الصدري والرئتان','breathing','الشهيق والزفير')}
-  <div class="breath-actions"><button class="breath-btn inhale inline-flex items-center justify-center gap-2 transition-all duration-200" id="inhale" type="button">${icon('arrow-up',22,'text-sky-700')}شهيق</button><button class="breath-btn exhale inline-flex items-center justify-center gap-2 transition-all duration-200" id="exhale" type="button">${icon('arrow-down',22,'text-orange-700')}زفير</button></div>
-  <div id="breathResult" class="feedback" aria-live="polite">اضغط على زرٍّ لمشاهدة الحركة</div>`)
-  const stage=document.querySelector<HTMLElement>('.media-stage')!
-  document.querySelector('#inhale')?.addEventListener('click',()=>{stage.classList.add('inhale-state');stage.classList.remove('exhale-state');const t='يدخل الهواء النقي عبر الأنف والفم إلى الرئتين، فيتسع القفص الصدري ويرتفع';document.querySelector('#breathResult')!.textContent=t;playRecording('a12')})
-  document.querySelector('#exhale')?.addEventListener('click',()=>{stage.classList.add('exhale-state');stage.classList.remove('inhale-state');const t='يخرج الهواء من الرئتين، فينخفض القفص الصدري ويعود إلى وضعه الطبيعي';document.querySelector('#breathResult')!.textContent=t;playRecording('a13')})
-}
-function render5(){
-  shell(`<div class="question-banner"><span>مرحلة لاحِظ – العدّاد</span>${speaker('اجلس بهدوء، واضغط على زر ابدأ العدّ، واحسب كم مرة يرتفع صدرك خلال دقيقة واحدة','a14')}</div>
-  <section class="counter-layout"><div class="timer-card"><img class="counter-child" src="${breathingLessonIllustration}" alt="طفل يتابع حركة تنفسه"><div id="timer">60</div><p>ثانية متبقية</p><button class="primary inline-flex items-center justify-center gap-2" id="startTimer" type="button">${icon('play',18,'text-white')}ابدأ العدّ</button><button class="secondary inline-flex items-center justify-center gap-2" id="stopTimer" type="button">${icon('rotate',18)}إيقاف / إعادة</button></div>
-  <div class="comparison-card"><img class="runner-mini" src="${runnerScene}" alt="طفل يركض"><h3>جدول المقارنة</h3><table><tbody><tr><th>الراحة</th><td>15–22 حركة / دقيقة</td></tr><tr><th>الجهد</th><td>أكثر من 30 حركة / دقيقة</td></tr></tbody></table>${speaker('نلاحظ أن عدد حركات التنفس أثناء الراحة يتراوح بين خمس عشرة واثنتين وعشرين حركة في الدقيقة، ويزداد بسرعة عند الركض والقيام بمجهود عضلي.','a16','قارن بين الراحة والجهد')}</div></section>
-  ${videoPlayer('طفل يركض ومقارنة التنفس','runner','الركض يزيد عدد حركات التنفس')}`)
-  let timer:number|undefined,seconds=60
-  const el=document.querySelector<HTMLElement>('#timer')!
-  document.querySelector('#startTimer')?.addEventListener('click',()=>{if(timer)clearInterval(timer);seconds=60;el.textContent='60';timer=window.setInterval(()=>{seconds--;el.textContent=String(seconds);if(seconds<=0&&timer){clearInterval(timer);timer=undefined;playRecording('a17')}},1000)})
-  document.querySelector('#stopTimer')?.addEventListener('click',()=>{if(timer)clearInterval(timer);timer=undefined;seconds=60;el.textContent='60'})
-}
-function render6(){
-  shell(`<div class="question-banner"><span>مرحلة فسّر</span>${speaker('لقد اكتشفت الحقيقة بنفسك! تتكون الحركة التنفسية من شهيق وزفير؛ فالشهيق يدخل الهواء ويرفع الصدر، والزفير يخرج الهواء ويخفض الصدر. وبذلك يتجدد الهواء باستمرار داخل جسمنا.','a19')}</div>
-  ${videoPlayer('فيديو تفسيري للتنفس','breathing','الحقيقة العلمية للشهيق والزفير')}
-  <section class="compare"><h3>توقّعك والنتيجة الصحيحة</h3><div><strong>توقّعك:</strong><span>${state.prediction1||'لم يجر اختيار'} — ${state.prediction2||'لم يجر اختيار'}</span></div><div><strong>الصحيح:</strong><span>الصدر يرتفع عند دخول الهواء ويصبح التنفس أسرع بعد الجهد.</span></div></section>
-  <section class="drop-activity" data-drop-target="screen6"><h3>أكمِل الاستنتاج بسحب الكلمة المناسبة إلى مكانها الصحيح. ${speaker('أكمل الاستنتاج بسحب الكلمة المناسبة إلى مكانها الصحيح.','a18','تعليمة النشاط')}</h3><div class="fill-sentence"><span class="dropzone" data-answer="الشهيق"></span> يدخل الهواء ويرفع الصدر. <span class="dropzone" data-answer="الزفير"></span> يخرج الهواء ويخفض الصدر.</div><div class="word-bank">${['الشهيق','الزفير'].map(w=>`<button class="drag-word" draggable="true" data-word="${w}" type="button">${w}</button>`).join('')}</div>${retryFeedbackMarkup('screen6')}</section>`)
-  setupDropActivity('screen6',['الشهيق','الزفير'],()=>{state.lesson2Unlocked=true;state.completed.screen6=true;save()})
-}
-function render7(){
-  shell(`<div class="question-banner"><span>وضعية الانطلاق</span>${speaker('في المدينة المزدحمة ينتشر دخان السيارات والمصانع، فيسعل أحمد بشدة. أما في الريف بين الأشجار فيتنفس بارتياح وسعادة.','a23')}</div>
-  ${videoPlayer('الهواء الملوث والنقي','city-forest','المدينة الملوثة مقابل ريف الهواء النقي')}
-  <article class="challenge"><h2>ذهب أحمد من المدينة إلى الريف فقال لأقاربِه: هواء الريف ألطف من هواء المدينة. هل توافقه الرأي؟ ولماذا؟</h2>${speaker('ذهب أحمد من المدينة إلى الريف فقال لأقاربه: هواء الريف ألطف من هواء المدينة. هل توافقه الرأي؟ ولماذا؟','a22')}</article>`)
-}
-function render8(){
-  const cards: Array<{id:string;glyph:IconName;label:string}>=[
-    {id:'smoke',glyph:'cigarette',label:'دخان السجائر والمصانع'},
-    {id:'kannon',glyph:'flame',label:'الكانون في غرفة مغلقة'},
-    {id:'forest',glyph:'tree',label:'هواء الغابة'},
-    {id:'windows',glyph:'window',label:'فتح النوافذ'},
-  ]
-  shell(`<div class="question-banner"><span>مرحلة تنبّأ</span>${speaker('توقّع قبل التجربة: ما الذي يضر بجهازنا التنفسي؟ انقر على البطاقات التي تظن أنها مضرة؛ يمكنك اختيار أكثر من بطاقة.','a24')}</div>
-  <section class="harm-grid">${cards.map(({id,glyph,label})=>`<button class="harm-card ${state.lesson2Predictions.includes(id)?'selected':''}" data-harm="${id}" type="button"><span class="harm-icon">${icon(glyph,42)}</span><strong>${label}</strong></button>`).join('')}</section>
-  <button class="primary wide" id="confirmPrediction2" type="button" ${state.lesson2Predictions.length?'':'disabled'}>تأكيد التوقّع</button>`)
-  document.querySelectorAll<HTMLButtonElement>('[data-harm]').forEach(btn=>btn.addEventListener('click',()=>{const id=btn.dataset.harm!;state.lesson2Predictions=state.lesson2Predictions.includes(id)?state.lesson2Predictions.filter(x=>x!==id):[...state.lesson2Predictions,id];save();render()}))
-  document.querySelector('#confirmPrediction2')?.addEventListener('click',()=>{state.completed.screen8=true;save();goScreen(9)})
-}
-function render9(){
-  shell(`<div class="question-banner"><span>مرحلة لاحِظ</span>${speaker('اضغط على كل زر في الأسفل، ولاحظ كيف تتأثر الرئتان بنوعية الهواء.','a25')}</div>
-  <div class="lungs-demo">${lungs('demo-lungs')}<div class="air-warning" id="airWarning">اختر عاملًا هوائيًا</div></div>
-  <div class="air-actions"><button class="air-btn danger inline-flex items-center justify-center gap-2" data-air="smoke" type="button">${icon('cigarette',22,'text-rose-700')}<span>دخان السجائر والمصانع</span></button><button class="air-btn danger inline-flex items-center justify-center gap-2" data-air="kannon" type="button">${icon('flame',22,'text-rose-700')}<span>الكانون في غرفة مغلقة</span></button><button class="air-btn good inline-flex items-center justify-center gap-2" data-air="forest" type="button">${icon('tree',22,'text-green-700')}<span>فتح النوافذ وهواء الغابة</span></button></div>`)
-  document.querySelectorAll<HTMLButtonElement>('[data-air]').forEach(btn=>btn.addEventListener('click',()=>{
-    const l=document.querySelector<HTMLElement>('.demo-lungs')!,w=document.querySelector<HTMLElement>('#airWarning')!;l.classList.remove('dirty','clean','danger')
-    if(btn.dataset.air==='smoke'){l.classList.add('dirty');const t='انتبه! دخان السجائر والمصانع يلوّث الهواء ويتلف الرئتين.';w.textContent=t;w.className='air-warning danger';playRecording('a27')}
-    else if(btn.dataset.air==='kannon'){l.classList.add('danger');const t='خطر شديد! التدفئة بالكانون في غرفة مغلقة تنتج غازا ساما يسبب الاختناق.';w.textContent=t;w.className='air-warning danger';playRecording('a28')}
-    else{l.classList.add('clean');const t='رائع! فتح النوافذ صباحا والتنزه في الغابة يوفران هواء نقيا يحافظ على سلامة الرئتين.';w.textContent=t;w.className='air-warning good';playRecording('a29')}
-  }))
-}
-function render10(){
-  const names:Record<string,string>={smoke:'دخان السجائر والمصانع',kannon:'الكانون في غرفة مغلقة',forest:'هواء الغابة',windows:'فتح النوافذ'}
-  shell(`<div class="prediction-compare"><strong>توقّعك:</strong> ${state.lesson2Predictions.map(id=>names[id]).join('، ')||'لم يجر اختيار'} <span class="inline-flex items-center gap-2">${icon('check',18,'text-green-700')}النتيجة الصحيحة: الابتعاد عن الدخان والكانون والاستفادة من الهواء النقي</span>${speaker('للمحافظة على سلامة جهازنا التنفسي، يجب أن نتجنب التدخين والأماكن الملوثة، وألا نستعمل الكانون في غرفة مغلقة، وأن نجدد هواء الغرف يوميا ونمارس الرياضة.','a31','شرح القواعد الصحية')}</div>
-  ${videoPlayer('القواعد الصحية للتنفس','healthy','القواعد الصحية لحماية الجهاز التنفسي')}
-  <section class="sort-section"><h3>اسحب كل سلوك وضعه في السلة المناسبة: سلوكات مفيدة أو سلوكات مضرة. ${speaker('اسحب كل سلوك وضعه في السلة المناسبة: سلوكات مفيدة، أو سلوكات مضرة.','a30')}</h3>
-  <div class="sort-board"><div class="drop-basket good-basket" data-basket="good"><h4>✅ سلوكات مفيدة</h4></div><div class="behavior-bank">${[['تهوية الغرفة','good'],['ممارسة الرياضة','good'],['التدخين','bad'],['الجلوس قرب الدخان','bad'],['استخدام الكانون بغرفة مغلقة','bad']].map(([w,id])=>`<button class="drag-word" draggable="true" data-word="${w}" data-category="${id}" type="button">${w}</button>`).join('')}</div><div class="drop-basket bad-basket" data-basket="bad"><h4>❌ سلوكات مضرة</h4></div></div>${retryFeedbackMarkup('screen10')}</section>`)
-  setupSortActivity()
-}
 function retryFeedbackMarkup(id:string) {
   return `<div class="activity-feedback" data-retry-feedback="${id}" role="status" aria-live="polite" hidden><span data-retry-message></span><button class="retry-btn" type="button" data-retry="${id}">${icon('rotate',17)}إعادة المحاولة</button></div>`
 }
@@ -499,133 +360,54 @@ function setupSortActivity(){
     else playRecording('a01')
   }
 }
-function render11(){
-  shell(`<section class="assessment"><h2>النشاط الأول: اختر من يحتاج هواءً أكثر</h2>${speaker('السؤال الأول: اختر من يحتاج إلى كمية أكبر من الهواء: العامل الذي يرفع الأثقال، أم الرجل الواقف بهدوء؟ ثم اختر التعليل المناسب.','a35','قراءة السؤال الأول')}
-  <div class="person-grid"><button class="person-card" data-person="worker" type="button"><span class="person-icon">${icon('dumbbell',54)}</span><strong>عامل يرفع أثقالاً</strong></button><button class="person-card" data-person="man" type="button"><span class="person-icon">${icon('person',54)}</span><strong>رجل واقف بهدوء</strong></button></div>
-  <div class="reason-options"><button type="button" data-reason="wrong">لأنه أقل حركة</button><button type="button" data-reason="right">لأن المجهود العضلي يحتاج هواءً أكثر</button></div>${retryFeedbackMarkup('screen11-q1')}<hr>
-  <h2>النشاط الثاني: ضع أسماء أعضاء الجهاز التنفسي</h2>${speaker('السؤال الثاني: اسحب كل اسم من أسماء أعضاء الجهاز التنفسي إلى مكانه الصحيح على الرسم: الأنف، الفم، القصبة الهوائية، الرئتان.','a36','قراءة السؤال الثاني')}
-  <section class="organ-drop"><div class="body-outline"><img class="body-art" src="${respiratorySystemIllustration}" alt="رسم لجسم الإنسان يوضح الرئتين والقصبة الهوائية"><div class="mouth">الفم</div><div class="nose">الأنف</div><div class="trachea-label">القصبة</div><div class="lung-label left">الرئتان</div><div class="lung-label right">الرئتان</div></div><div class="organ-targets">${['الأنف','الفم','القصبة الهوائية','الرئتان'].map(w=>`<button class="organ-target" data-organ-answer="${w}" type="button">${w}<span class="target-gap"></span></button>`).join('')}</div></section><div class="organ-bank">${['الأنف','الفم','القصبة الهوائية','الرئتان'].map(w=>`<button class="drag-word organ-word" draggable="true" data-organ-word="${w}" type="button">${w}</button>`).join('')}</div>${retryFeedbackMarkup('screen11-q2')}</section>`)
-  let person='',act1=false,act2=false
-  document.querySelectorAll<HTMLButtonElement>('[data-person]').forEach(b=>b.addEventListener('click',()=>{
-    person=b.dataset.person||''
-    document.querySelectorAll('[data-person]').forEach(x=>x.classList.remove('selected'))
-    b.classList.add('selected')
-    hideRetryFeedback('screen11-q1')
-    if(person!=='worker')showRetryFeedback('screen11-q1','العامل الذي يرفع الأثقال يحتاج إلى هواء أكثر. أعد المحاولة.',()=>{
-      person=''
-      document.querySelectorAll('[data-person]').forEach(x=>x.classList.remove('selected'))
-    })
-  }))
-  document.querySelectorAll<HTMLButtonElement>('[data-reason]').forEach(b=>b.addEventListener('click',()=>{
-    if(person==='worker'&&b.dataset.reason==='right'){
-      act1=true
-      b.classList.add('correct')
-      hideRetryFeedback('screen11-q1')
-      playRecording('a37')
-    }else{
-      showRetryFeedback('screen11-q1','اختر العامل الذي يبذل مجهودًا، ثم حدّد التعليل الصحيح.',()=>{
-        person=''
-        document.querySelectorAll('[data-person]').forEach(x=>x.classList.remove('selected'))
-        document.querySelectorAll('[data-reason]').forEach(x=>x.classList.remove('correct'))
-      })
-    }
-    check()
-  }))
-  let placedOrgans=0
-  const organWords=[...document.querySelectorAll<HTMLElement>('[data-organ-word]')]
-  const organBank=document.querySelector<HTMLElement>('.organ-bank')!
-  const resetOrgans=()=>{
-    placedOrgans=0
-    act2=false
-    document.querySelectorAll<HTMLElement>('[data-organ-answer]').forEach(target=>{
-      target.classList.remove('correct')
-      target.querySelector('.target-gap')!.textContent=''
-    })
-    organWords.forEach(word=>organBank.append(word))
+const pageContext: PageContext = {
+  state,
+  defaults,
+  app,
+  assets: {
+    lungsIllustration,
+    breathingLessonIllustration,
+    lesson1Illustration,
+    lesson2Illustration,
+    samiPhoto,
+    cityCountryScene,
+    runnerScene,
+    healthyHabitsScene,
+    respiratorySystemIllustration,
+  },
+  shell,
+  speaker,
+  icon,
+  videoPlayer,
+  lungs,
+  playRecording,
+  save,
+  goScreen,
+  render,
+  retryFeedbackMarkup,
+  showRetryFeedback,
+  hideRetryFeedback,
+  setupDropActivity,
+  setupSortActivity,
+}
+function render() {
+  switch (state.screen) {
+    case 0: renderScreen0(pageContext); break
+    case 1: renderScreen1(pageContext); break
+    case 2: renderScreen2(pageContext); break
+    case 3: renderScreen3(pageContext); break
+    case 4: renderScreen4(pageContext); break
+    case 5: renderScreen5(pageContext); break
+    case 6: renderScreen6(pageContext); break
+    case 7: renderScreen7(pageContext); break
+    case 8: renderScreen8(pageContext); break
+    case 9: renderScreen9(pageContext); break
+    case 10: renderScreen10(pageContext); break
+    case 11: renderScreen11(pageContext); break
+    case 12: renderScreen12(pageContext); break
+    case 13: renderScreen13(pageContext); break
   }
-  organWords.forEach(word=>{
-    word.addEventListener('dragstart',e=>e.dataTransfer?.setData('text/plain',word.dataset.organWord||''))
-    word.addEventListener('click',()=>{
-      const target=document.querySelector<HTMLElement>(`[data-organ-answer="${word.dataset.organWord}"]`)
-      if(target){target.classList.add('correct');target.querySelector('.target-gap')!.textContent=word.dataset.organWord||'';word.remove();placedOrgans++;hideRetryFeedback('screen11-q2');checkOrgan()}
-    })
-  })
-  document.querySelectorAll<HTMLElement>('[data-organ-answer]').forEach(target=>{
-    target.addEventListener('dragover',e=>e.preventDefault())
-    target.addEventListener('drop',e=>{
-      e.preventDefault()
-      const name=e.dataTransfer?.getData('text/plain')||''
-      if(name&&name!==target.dataset.organAnswer){
-        showRetryFeedback('screen11-q2','هذا العضو لا يناسب الموضع المحدد. أعد المحاولة.',resetOrgans)
-      }else if(name===target.dataset.organAnswer){
-        target.classList.add('correct');target.querySelector('.target-gap')!.textContent=name
-        document.querySelector(`[data-organ-word="${name}"]`)?.remove();placedOrgans++;checkOrgan()
-        hideRetryFeedback('screen11-q2')
-      }
-    })
-  })
-  function checkOrgan(){if(placedOrgans===4){act2=true;playRecording('a01');check()}}
-  function check(){if(act1&&act2){state.completed.screen11=true;save();const n=document.querySelector<HTMLButtonElement>('.nav-btn.next');if(n)n.disabled=false}}
 }
-function render12(){
-  shell(`<section class="assessment"><h2>النشاط الثالث: أصحح الخطأ</h2>${speaker('السؤال الثالث: انقر على الكلمة الخاطئة في كل جملة وأصلحها.','a39','قراءة النشاط الثالث')}
-  <div class="correction">
-    <div class="correction-question" data-fix-question="daily"><p>نجدّد هواء الغرف <button class="wrong-word" type="button">أسبوعيا</button></p><div class="word-options"><button type="button" data-fix="good">يوميا</button><button type="button" data-fix="bad">أسبوعيا</button></div>${retryFeedbackMarkup('screen12-daily')}</div>
-    <div class="correction-question" data-fix-question="breath"><p>الحركة التنفسية تتكون من الحبس و <button class="wrong-word" type="button">الزفير</button></p><div class="word-options"><button type="button" data-fix="good">الشهيق</button><button type="button" data-fix="bad">الزفير</button></div>${retryFeedbackMarkup('screen12-breath')}</div>
-  </div><hr>
-  <h2>النشاط الرابع: حدّد الخطر واختر التصرف السليم</h2>${speaker('السؤال الرابع: انقر على موضع الخطر في الصورة، ثم اختر التصرف السليم لحماية الطفل النائم.','a40','قراءة النشاط الرابع')}
-  <div class="danger-room"><div class="bed">${icon('bed',72)}<span>طفل نائم</span></div><button class="kannon-hotspot" data-danger type="button" aria-label="الكانون قرب السرير">${icon('flame',38,'text-orange-700')}</button><span class="window-room">${icon('window',48,'text-sky-700')}</span></div><div class="danger-options"><button type="button" data-danger-answer="wrong">ترك الكانون كما هو</button><button type="button" data-danger-answer="right">إخراج الكانون وتهوية الغرفة</button></div>${retryFeedbackMarkup('screen12-danger')}</section>`)
-  const fixed=new Set<string>()
-  let danger=false,act4=false
-  document.querySelectorAll<HTMLButtonElement>('[data-fix]').forEach(button=>button.addEventListener('click',()=>{
-    const question=button.closest<HTMLElement>('[data-fix-question]')!
-    const id=question.dataset.fixQuestion!
-    if(fixed.has(id))return
-    if(button.dataset.fix==='good'){
-      fixed.add(id)
-      question.querySelector<HTMLButtonElement>('.wrong-word')!.textContent=button.textContent
-      button.classList.add('correct')
-      hideRetryFeedback(`screen12-${id}`)
-      playRecording('a01')
-    }else{
-      showRetryFeedback(`screen12-${id}`,'هذه ليست الكلمة الصحيحة. أعد المحاولة.',()=>{
-        question.querySelector<HTMLButtonElement>('.wrong-word')!.textContent=id==='daily'?'أسبوعيا':'الزفير'
-        question.querySelectorAll('[data-fix]').forEach(option=>option.classList.remove('correct'))
-        fixed.delete(id)
-      })
-    }
-    check()
-  }))
-  document.querySelector('[data-danger]')?.addEventListener('click',()=>{
-    danger=true
-    document.querySelector('[data-danger]')?.classList.add('selected')
-    hideRetryFeedback('screen12-danger')
-    playRecording('a41')
-  })
-  document.querySelectorAll<HTMLButtonElement>('[data-danger-answer]').forEach(button=>button.addEventListener('click',()=>{
-    if(danger&&button.dataset.dangerAnswer==='right'){
-      act4=true
-      button.classList.add('correct')
-      hideRetryFeedback('screen12-danger')
-      playRecording('a42')
-    }else{
-      showRetryFeedback('screen12-danger','انقر على الكانون قرب السرير ثم اختر التصرف السليم.',()=>{
-        danger=false
-        act4=false
-        document.querySelector('[data-danger]')?.classList.remove('selected')
-        document.querySelectorAll('[data-danger-answer]').forEach(option=>option.classList.remove('correct'))
-      })
-    }
-    check()
-  }))
-  function check(){if(fixed.size===2&&act4){state.completed.screen12=true;save();const n=document.querySelector<HTMLButtonElement>('.nav-btn.next');if(n)n.disabled=false}}
-}
-function render13(){
-  const score=Math.min(10,(state.completed.screen6?2:0)+(state.completed.screen10?2:0)+(state.completed.screen11?3:0)+(state.completed.screen12?3:0))
-  state.score=score;save()
-  shell(`<section class="result"><div class="confetti" aria-hidden="true">${icon('sparkles',38,'text-amber-500')}</div><div class="medal">${icon('award',104,'text-amber-500')}</div><h1>بطل الإيقاظ العلمي – محور التنفس</h1><p class="score">${score} <small>/ 10</small></p><p class="result-message">${score>=8?'عمل رائع! فهمت حركات التنفس والقواعد الصحية.':score>=5?'جيد! تحتاج إلى مراجعة بسيطة.':'أعد المحاولة وشاهد الأنشطة مرة أخرى.'}</p><div class="result-actions"><button class="primary inline-flex items-center justify-center gap-2" id="restartAxis" type="button">${icon('rotate',18,'text-white')}إعادة المحور</button><button class="secondary inline-flex items-center justify-center gap-2" id="returnHome" type="button">${icon('home',18)}العودة إلى الرئيسية</button></div></section>`)
-  document.querySelector('#restartAxis')?.addEventListener('click',()=>{if(confirm('هل تريد إعادة المحور وتصفير النقاط؟')){const unlocked=state.lesson2Unlocked;Object.assign(state,defaults,{lesson2Unlocked:unlocked,completed:{}});save();goScreen(1)}})
-  document.querySelector('#returnHome')?.addEventListener('click',()=>goScreen(1))
-}
+
 
 render()

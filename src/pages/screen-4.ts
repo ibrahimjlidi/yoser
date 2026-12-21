@@ -1,0 +1,38 @@
+import type { PageContext } from './types'
+
+export function renderScreen4(ctx: PageContext) {
+  const { shell, speaker, icon, videoPlayer, playRecording } = ctx
+  const { lungsIllustration } = ctx.assets
+  shell(`<div class="question-banner"><span>مرحلة لاحِظ – الج2</span>${speaker('الآن لاحظ جيدًا حركة القفص الصدري والرئتين. اضغط على زر الشهيق، ثم على زر الزفير، وشاهد ماذا يحدث!','a10')}</div>
+  ${videoPlayer('القفص الصدري والرئتان','breathing','الشهيق والزفير')}
+  <div class="breath-actions"><button class="breath-btn inhale inline-flex items-center justify-center gap-2 transition-all duration-200" id="inhale" type="button">${icon('arrow-up',22,'text-sky-700')}شهيق</button><button class="breath-btn exhale inline-flex items-center justify-center gap-2 transition-all duration-200" id="exhale" type="button">${icon('arrow-down',22,'text-orange-700')}زفير</button></div>
+  <div id="breathResult" class="feedback" aria-live="polite">اضغط على زرٍّ لمشاهدة الحركة</div>`)
+  const stage=document.querySelector<HTMLElement>('.media-stage')!
+  stage.insertAdjacentHTML('beforeend',`<div class="breathing-motion" aria-hidden="true"><img src="${lungsIllustration}" alt=""><b id="breathingMotionArrow">↑</b></div>
+  <svg class="breathing-airflow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <marker id="airInHead" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="#258eae"/></marker>
+      <marker id="airOutHead" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="#dd8051"/></marker>
+    </defs>
+    <path class="airflow-in" d="M50 24 C50 34 49 43 50 50 C45 55 39 61 34 67" marker-end="url(#airInHead)"/>
+    <path class="airflow-in" d="M50 24 C50 34 51 43 50 50 C55 55 61 61 66 67" marker-end="url(#airInHead)"/>
+    <path class="airflow-out" d="M34 67 C39 61 45 55 50 50 C49 43 50 34 50 24" marker-end="url(#airOutHead)"/>
+    <path class="airflow-out" d="M66 67 C61 61 55 55 50 50 C51 43 50 34 50 24" marker-end="url(#airOutHead)"/>
+  </svg>`)
+  const result=document.querySelector<HTMLElement>('#breathResult')!
+  const motionArrow=document.querySelector<HTMLElement>('#breathingMotionArrow')!
+  document.querySelector('#inhale')?.addEventListener('click',()=>{
+    stage.classList.add('inhale-state')
+    stage.classList.remove('exhale-state')
+    motionArrow.textContent='↑'
+    result.textContent='يَدْخُلُ الهَوَاءُ النَّقِيُّ عَبْرَ الأَنْفِ وَالفَمِ إِلَى الرِّئَتَيْنِ، فَيَتَّسِعُ القَفَصُ الصَّدْرِيُّ وَيَرْتَفِعُ.'
+    playRecording('a12')
+  })
+  document.querySelector('#exhale')?.addEventListener('click',()=>{
+    stage.classList.add('exhale-state')
+    stage.classList.remove('inhale-state')
+    motionArrow.textContent='↓'
+    result.textContent='يَخْرُجُ الهَوَاءُ مِنَ الرِّئَتَيْنِ، فَيَنْخَفِضُ القَفَصُ الصَّدْرِيُّ وَيَعُودُ إِلَى وَضْعِهِ الطَّبِيعِيِّ.'
+    playRecording('a13')
+  })
+}
