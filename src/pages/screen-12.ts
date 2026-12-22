@@ -1,14 +1,15 @@
 import type { PageContext } from './types'
 
 export function renderScreen12(ctx: PageContext) {
-  const { state, shell, speaker, icon, playRecording, save, retryFeedbackMarkup, showRetryFeedback, hideRetryFeedback } = ctx
+  const { state, shell, speaker, playRecording, save, retryFeedbackMarkup, showRetryFeedback, hideRetryFeedback } = ctx
+  const { kanounBedroomIllustration } = ctx.assets
   shell(`<section class="assessment"><h2>النشاط الثالث: أصحح الخطأ</h2>${speaker('السؤال الثالث: انقر على الكلمة الخاطئة في كل جملة وأصلحها.','a39','قراءة النشاط الثالث')}
   <div class="correction">
     <div class="correction-question" data-fix-question="daily"><p>نجدّد هواء الغرف <button class="wrong-word" type="button">أسبوعيا</button></p><div class="word-options"><button type="button" data-fix="good">يوميا</button><button type="button" data-fix="bad">أسبوعيا</button></div>${retryFeedbackMarkup('screen12-daily')}</div>
     <div class="correction-question" data-fix-question="breath"><p>الحركة التنفسية تتكون من الحبس و <button class="wrong-word" type="button">الزفير</button></p><div class="word-options"><button type="button" data-fix="good">الشهيق</button><button type="button" data-fix="bad">الزفير</button></div>${retryFeedbackMarkup('screen12-breath')}</div>
   </div><hr>
   <h2>النشاط الرابع: حدّد الخطر واختر التصرف السليم</h2>${speaker('السؤال الرابع: انقر على موضع الخطر في الصورة، ثم اختر التصرف السليم لحماية الطفل النائم.','a40','قراءة النشاط الرابع')}
-  <div class="danger-room"><div class="bed">${icon('bed',72)}<span>طفل نائم</span></div><button class="kannon-hotspot" data-danger type="button" aria-label="الكانون قرب السرير">${icon('flame',38,'text-orange-700')}</button><span class="window-room">${icon('window',48,'text-sky-700')}</span></div><div class="danger-options"><button type="button" data-danger-answer="wrong">ترك الكانون كما هو</button><button type="button" data-danger-answer="right">إخراج الكانون وتهوية الغرفة</button></div>${retryFeedbackMarkup('screen12-danger')}</section>`)
+  <div class="danger-room"><img class="danger-room-image" src="${kanounBedroomIllustration}" alt="طفل نائم في غرفة وبالقرب من سريره كانون مشتعل"><button class="kannon-hotspot" data-danger type="button" aria-label="اختر الكانون قرب السرير"><svg class="kannon-marker" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="58" r="35"/><circle cx="50" cy="58" r="27"/><path class="marker-alert" d="M73 2 99 47H47Z"/><path class="marker-alert-outline" d="M73 2 99 47H47Z"/><text x="73" y="38">!</text></svg></button></div><div class="danger-options"><button type="button" data-danger-answer="wrong">ترك الكانون كما هو</button><button type="button" data-danger-answer="right">إخراج الكانون وتهوية الغرفة</button></div>${retryFeedbackMarkup('screen12-danger')}</section>`)
   const fixed=new Set<string>()
   let danger=false,act4=false
   document.querySelectorAll<HTMLButtonElement>('[data-fix]').forEach(button=>button.addEventListener('click',()=>{

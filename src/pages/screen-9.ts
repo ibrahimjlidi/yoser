@@ -1,10 +1,11 @@
 import type { PageContext } from './types'
 
 export function renderScreen9(ctx: PageContext) {
-  const { shell, speaker, icon, lungs, playRecording } = ctx
+  const { shell, speaker, lungs, playRecording } = ctx
+  const { cigaretteFactoryIllustration, kanounIllustration, forestIllustration, openWindowIllustration } = ctx.assets
   shell(`<div class="question-banner"><span>مرحلة لاحِظ</span>${speaker('اضغط على كل زر في الأسفل، ولاحظ كيف تتأثر الرئتان بنوعية الهواء.','a25')}</div>
   <div class="lungs-demo">${lungs('demo-lungs')}<div class="air-warning" id="airWarning">اختر عاملًا هوائيًا</div></div>
-  <div class="air-actions"><button class="air-btn danger inline-flex items-center justify-center gap-2" data-air="smoke" type="button">${icon('cigarette',22,'text-rose-700')}<span>دخان السجائر والمصانع</span></button><button class="air-btn danger inline-flex items-center justify-center gap-2" data-air="kannon" type="button">${icon('flame',22,'text-rose-700')}<span>الكانون في غرفة مغلقة</span></button><button class="air-btn good inline-flex items-center justify-center gap-2" data-air="forest" type="button">${icon('tree',22,'text-green-700')}<span>فتح النوافذ وهواء الغابة</span></button></div>`)
+  <div class="air-actions"><button class="air-btn danger" data-air="smoke" type="button"><img class="air-btn-image" src="${cigaretteFactoryIllustration}" alt=""><span>دخان السجائر والمصانع</span></button><button class="air-btn danger" data-air="kannon" type="button"><img class="air-btn-image" src="${kanounIllustration}" alt=""><span>الكانون في غرفة مغلقة</span></button><button class="air-btn good" data-air="forest" type="button"><span class="air-btn-images"><img class="air-btn-image" src="${openWindowIllustration}" alt=""><img class="air-btn-image" src="${forestIllustration}" alt=""></span><span>فتح النوافذ وهواء الغابة</span></button></div>`)
   document.querySelectorAll<HTMLButtonElement>('[data-air]').forEach(btn=>btn.addEventListener('click',()=>{
     const l=document.querySelector<HTMLElement>('.demo-lungs')!,w=document.querySelector<HTMLElement>('#airWarning')!;l.classList.remove('dirty','clean','danger')
     if(btn.dataset.air==='smoke'){l.classList.add('dirty');const t='انتبه! دخان السجائر والمصانع يلوّث الهواء ويتلف الرئتين.';w.textContent=t;w.className='air-warning danger';playRecording('a27')}

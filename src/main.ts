@@ -1,13 +1,22 @@
 import './style.css'
 import lungsIllustration from './assets/ln.png'
-import breathingLessonIllustration from './assets/breathing-lesson.svg'
+import countIllustration from './assets/count.png'
 import lesson1Illustration from './assets/lessn1.png'
 import lesson2Illustration from './assets/lessn2.png'
 import samiPhoto from './assets/sami-photo.png'
 import cityCountryScene from './assets/city-country-scene.svg'
-import runnerScene from './assets/runner-scene.svg'
+import runnerScene from './assets/run.png'
+import cigaretteFactoryIllustration from './assets/two.png'
+import kanounIllustration from './assets/four.png'
+import forestIllustration from './assets/three.png'
+import openWindowIllustration from './assets/one.png'
+import workerIllustration from './assets/worker.png'
+import restingManIllustration from './assets/no-wrker.png'
 import healthyHabitsScene from './assets/healthy-habits-scene.svg'
 import respiratorySystemIllustration from './assets/respiratory-system.svg'
+import respiratoryBoyIllustration from './assets/respiratory-boy.png'
+import kanounBedroomIllustration from './assets/danger-kanoun-bedroom.png'
+import awardIllustration from './assets/win.png'
 import type { IconName, PageContext, State } from './pages/types'
 import { renderScreen0 } from './pages/screen-0'
 import { renderScreen1 } from './pages/screen-1'
@@ -103,6 +112,7 @@ function showAudioStatus(message: string) {
 function stopPromptAudio() {
   promptAudio?.pause()
   promptAudio = null
+  promptAudioId = null
 }
 function loadLocalAudio(audio: HTMLAudioElement, id: string, onMissing: () => void) {
   const extensions: AudioExtension[] = ['mp3', 'wav', 'm4a', 'mp3.m4a', 'mp3.mp3']
@@ -128,13 +138,23 @@ function loadLocalAudio(audio: HTMLAudioElement, id: string, onMissing: () => vo
   loadNext()
 }
 let promptAudio: HTMLAudioElement | null = null
+let promptAudioId: string | null = null
 function playRecording(id: string) {
   stopPromptAudio()
   const audio = new Audio()
   promptAudio = audio
-  audio.addEventListener('ended', () => { if (promptAudio === audio) promptAudio = null }, { once: true })
+  promptAudioId = id
+  audio.addEventListener('ended', () => {
+    if (promptAudio === audio) {
+      promptAudio = null
+      promptAudioId = null
+    }
+  }, { once: true })
   loadLocalAudio(audio, id, () => {
-    if (promptAudio === audio) promptAudio = null
+    if (promptAudio === audio) {
+      promptAudio = null
+      promptAudioId = null
+    }
     missingRecording(id)
   })
 }
@@ -144,12 +164,12 @@ function speaker(_text: string, audioId: string, label='اقرأ بصوت') {
 function lungs(extra='', illustration=lungsIllustration, alt='رسم توضيحي للرئتين والشعب الهوائية داخل القفص الصدري') {
   return `<div class="lungs ${extra}"><img class="lung-art" src="${illustration}" alt="${alt}"></div>`
 }
-const sceneVideos: Record<number, { file: string; alt: string }> = {
+const sceneVideos: Record<number, { file: string; alt: string; narrationId?: string }> = {
   2: { file: 'sami-holding - Trim.mp4', alt: 'سامي يحبس أنفاسه ثم يشعر بالحاجة إلى التنفس' },
   4: { file: 'how-we-breathe-inhalatio.mp4', alt: 'فيديو يشرح الشهيق وحركة القفص الصدري' },
   5: { file: 'sami-s-breathing.mp4', alt: 'فيديو عن التنفس أثناء الراحة والجهد' },
-  6: { file: 'comment-on-respire - Trim.mp4', alt: 'فيديو تفسيري عن حركة التنفس' },
-  7: { file: 'polluted-air.mp4', alt: 'فيديو عن الهواء الملوث والهواء النقي' },
+  6: { file: 'comment-on-respire - Trim.mp4', alt: 'فيديو تفسيري عن حركة التنفس', narrationId: 'a19' },
+  7: { file: 'polluted.mp4', alt: 'فيديو عن الهواء الملوث والهواء النقي', narrationId: 'a23' },
   10: { file: 'four-health.mp4', alt: 'فيديو عن القواعد الصحية للتنفس' },
 }
 function videoPlayer(title:string, visual:string, caption:string) {
@@ -166,7 +186,7 @@ function videoPlayer(title:string, visual:string, caption:string) {
   const airLabel = visual === 'breathing' ? `<div class="breath-air-label">${icon('wind',18)}<span>هواء نقي</span></div>` : ''
   const video = sceneVideos[state.screen]
   const mediaContent = video
-    ? `<video class="scene-video" src="${import.meta.env.BASE_URL}video/${encodeURIComponent(video.file)}" preload="metadata" playsinline aria-label="${video.alt}"></video>`
+    ? `<video class="scene-video" src="${import.meta.env.BASE_URL}video/${encodeURIComponent(video.file)}" preload="metadata" playsinline aria-label="${video.alt}"${video.narrationId ? ` data-narration-audio="${video.narrationId}"` : ''}></video>`
     : illustration ? `<img class="scene-art" src="${illustration.src}" alt="${illustration.alt}">` : breathingImage
   return `<section class="media-card"><div class="media-stage ${visual} ${video?'has-video':''}" data-media-stage>${mediaContent}${video?'':airLabel}<div class="stage-caption">${caption}</div></div>
   <div class="media-controls" aria-label="مشغّل ${title}">
@@ -243,6 +263,7 @@ function setupMedia(stage:HTMLElement) {
   const card=stage.closest('.media-card')!, range=card.querySelector<HTMLInputElement>('.media-range')!, time=card.querySelector<HTMLElement>('.media-time')!
   const video=stage.querySelector<HTMLVideoElement>('.scene-video')
   if (!video) return
+  const narrationId=video.dataset.narrationAudio
   const formatTime=(seconds:number)=>`${Math.floor(seconds/60)}:${String(Math.floor(seconds%60)).padStart(2,'0')}`
   const update=()=>{
     const duration=Number.isFinite(video.duration)&&video.duration>0?video.duration:0
@@ -253,7 +274,18 @@ function setupMedia(stage:HTMLElement) {
   video.addEventListener('loadedmetadata',update)
   video.addEventListener('durationchange',update)
   video.addEventListener('timeupdate',update)
-  video.addEventListener('ended',update)
+  video.addEventListener('play',()=>{
+    if(!narrationId)return
+    if(promptAudioId===narrationId&&promptAudio)promptAudio.play().catch(()=>showAudioStatus('تعذّر تشغيل التسجيل الصوتي.'))
+    else playRecording(narrationId)
+  })
+  video.addEventListener('pause',()=>{
+    if(narrationId&&promptAudioId===narrationId)promptAudio?.pause()
+  })
+  video.addEventListener('ended',()=>{
+    update()
+    if(narrationId&&promptAudioId===narrationId)stopPromptAudio()
+  })
   video.addEventListener('error',()=>showAudioStatus('تعذّر تحميل الفيديو. تحقّق من وجود ملفه في مجلد public/video.'),{once:true})
   card.querySelector('[data-media-play]')?.addEventListener('click',()=>{
     stopPromptAudio()
@@ -263,6 +295,8 @@ function setupMedia(stage:HTMLElement) {
   card.querySelector('[data-media-restart]')?.addEventListener('click',()=>{
     const wasPlaying=!video.paused
     if(video.readyState>0)video.currentTime=0
+    if(narrationId&&wasPlaying)playRecording(narrationId)
+    else if(narrationId&&promptAudioId===narrationId)stopPromptAudio()
     if(wasPlaying)video.play().catch(()=>showAudioStatus('تعذّر تشغيل الفيديو على هذا الجهاز.'))
     update()
   })
@@ -366,14 +400,23 @@ const pageContext: PageContext = {
   app,
   assets: {
     lungsIllustration,
-    breathingLessonIllustration,
+    countIllustration,
     lesson1Illustration,
     lesson2Illustration,
     samiPhoto,
     cityCountryScene,
     runnerScene,
+    cigaretteFactoryIllustration,
+    kanounIllustration,
+    forestIllustration,
+    openWindowIllustration,
+    workerIllustration,
+    restingManIllustration,
     healthyHabitsScene,
     respiratorySystemIllustration,
+    respiratoryBoyIllustration,
+    kanounBedroomIllustration,
+    awardIllustration,
   },
   shell,
   speaker,

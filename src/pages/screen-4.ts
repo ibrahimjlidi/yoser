@@ -12,15 +12,19 @@ export function renderScreen4(ctx: PageContext) {
   <div class="breathing-motion" aria-hidden="true"><img src="${lungsIllustration}" alt=""><b id="breathingMotionArrow">↑</b></div>
   <svg class="breathing-airflow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
     <defs>
-      <marker id="airInHead" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 9 4.5 0 9Z" fill="#258eae"/></marker>
-      <marker id="airOutHead" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 9 4.5 0 9Z" fill="#dd8051"/></marker>
+      <marker id="airInHead" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0 5 2.5 0 5Z" fill="#258eae"/></marker>
+      <marker id="airOutHead" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0 5 2.5 0 5Z" fill="#dd8051"/></marker>
     </defs>
-    <path class="airflow-in" d="M50 22 C50 31 50 39 50 48" marker-end="url(#airInHead)"/>
-    <path class="airflow-in" d="M50 47 C44 53 39 59 34 66" marker-end="url(#airInHead)"/>
-    <path class="airflow-in" d="M50 47 C56 53 61 59 66 66" marker-end="url(#airInHead)"/>
-    <path class="airflow-out" d="M34 66 C39 59 44 53 50 47" marker-end="url(#airOutHead)"/>
-    <path class="airflow-out" d="M66 66 C61 59 56 53 50 47" marker-end="url(#airOutHead)"/>
-    <path class="airflow-out" d="M50 48 C50 39 50 31 50 22" marker-end="url(#airOutHead)"/>
+    <path class="airflow-in" d="M48 28 C48 34 49 38 50 42" marker-end="url(#airInHead)"/>
+    <path class="airflow-in" d="M52 34 C52 37 51 40 50 42" marker-end="url(#airInHead)"/>
+    <path class="airflow-in" d="M50 42 L50 47 L50 53" marker-mid="url(#airInHead)" marker-end="url(#airInHead)"/>
+    <path class="airflow-in" d="M50 53 C45 57 40 62 35 68" marker-end="url(#airInHead)"/>
+    <path class="airflow-in" d="M50 53 C55 57 60 62 65 68" marker-end="url(#airInHead)"/>
+    <path class="airflow-out" d="M35 68 C40 62 45 57 50 53" marker-end="url(#airOutHead)"/>
+    <path class="airflow-out" d="M65 68 C60 62 55 57 50 53" marker-end="url(#airOutHead)"/>
+    <path class="airflow-out" d="M50 53 L50 47 L50 42" marker-mid="url(#airOutHead)" marker-end="url(#airOutHead)"/>
+    <path class="airflow-out" d="M50 42 C49 38 48 34 48 28" marker-end="url(#airOutHead)"/>
+    <path class="airflow-out" d="M50 42 C51 40 52 37 52 34" marker-end="url(#airOutHead)"/>
   </svg>`)
   const result=document.querySelector<HTMLElement>('#breathResult')!
   const motionArrow=document.querySelector<HTMLElement>('#breathingMotionArrow')!
@@ -31,7 +35,7 @@ export function renderScreen4(ctx: PageContext) {
     stage.classList.remove('exhale-state')
     motionArrow.textContent='↑'
     hintArrow.textContent='↓'
-    hintText.textContent='يدخل الهواء إلى الرئتين'
+    hintText.textContent='يدخل الهواء من الأنف والفم'
     result.textContent='يَدْخُلُ الهَوَاءُ النَّقِيُّ عَبْرَ الأَنْفِ وَالفَمِ إِلَى الرِّئَتَيْنِ، فَيَتَّسِعُ القَفَصُ الصَّدْرِيُّ وَيَرْتَفِعُ.'
     playRecording('a12')
   })
@@ -40,7 +44,7 @@ export function renderScreen4(ctx: PageContext) {
     stage.classList.remove('inhale-state')
     motionArrow.textContent='↓'
     hintArrow.textContent='↑'
-    hintText.textContent='يخرج الهواء من الرئتين'
+    hintText.textContent='يخرج الهواء من الرئتين إلى الأنف والفم'
     result.textContent='يَخْرُجُ الهَوَاءُ مِنَ الرِّئَتَيْنِ، فَيَنْخَفِضُ القَفَصُ الصَّدْرِيُّ وَيَعُودُ إِلَى وَضْعِهِ الطَّبِيعِيِّ.'
     playRecording('a13')
   })

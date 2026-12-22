@@ -19,14 +19,23 @@ export type IconName =
 
 export type PageAssets = {
   lungsIllustration: string
-  breathingLessonIllustration: string
+  countIllustration: string
   lesson1Illustration: string
   lesson2Illustration: string
   samiPhoto: string
   cityCountryScene: string
   runnerScene: string
+  cigaretteFactoryIllustration: string
+  kanounIllustration: string
+  forestIllustration: string
+  openWindowIllustration: string
+  workerIllustration: string
+  restingManIllustration: string
   healthyHabitsScene: string
   respiratorySystemIllustration: string
+  respiratoryBoyIllustration: string
+  kanounBedroomIllustration: string
+  awardIllustration: string
 }
 
 export type PageContext = {

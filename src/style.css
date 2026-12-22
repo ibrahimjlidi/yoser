@@ -497,19 +497,19 @@ button:focus-visible, input:focus-visible {
 .media-stage.exhale-state .breathing-airflow { visibility: visible; opacity: 1; }
 .breathing-airflow path {
   fill: none;
-  stroke-width: 2;
+  stroke-width: .65;
   stroke-linecap: round;
-  stroke-dasharray: 5 2;
+  stroke-dasharray: none;
 }
 .media-stage.inhale-state .airflow-in {
   stroke: #258eae;
-  animation: airflow-flow .8s linear infinite;
+  animation: airflow-pulse 1s ease-in-out infinite;
 }
 .media-stage.exhale-state .airflow-out {
   stroke: #dd8051;
-  animation: airflow-flow .8s linear infinite;
+  animation: airflow-pulse 1s ease-in-out infinite;
 }
-@keyframes airflow-flow { to { stroke-dashoffset: -11; } }
+@keyframes airflow-pulse { 50% { opacity: .55; } }
 .scene-video {
   position: absolute;
   inset: 0;
@@ -641,7 +641,7 @@ button:focus-visible, input:focus-visible {
 #timer { width: 108px; height: 108px; display: grid; place-items: center; margin: 8px auto 0; border: 7px solid #d6eee4; border-radius: 50%; background: #f2fbf6; color: #218669; font-size: clamp(42px, 6vw, 54px); font-weight: 800; line-height: 1; box-shadow: inset 0 0 0 3px #fff; }
 .timer-card p { margin: 2px 0 12px; color: var(--muted); }
 .timer-card .secondary { display: block; margin: 8px auto 0; }
-.comparison-card .runner-mini { display: block; width: min(100%, 220px); height: 92px; margin: 0 auto 5px; border-radius: 13px; object-fit: cover; object-position: center 56%; }
+.comparison-card .runner-mini { display: block; width: min(100%, 220px); height: 92px; margin: 0 auto 5px; border-radius: 13px; object-fit: contain; object-position: center; }
 .comparison-card h3 { margin: 4px 0 10px; }
 .comparison-card table { width: 100%; border-collapse: collapse; }
 .comparison-card th, .comparison-card td { padding: 9px; border: 1px solid #dce8e9; }
@@ -667,6 +667,7 @@ button:focus-visible, input:focus-visible {
 .harm-card { min-width: 0; min-height: 160px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 13px; border: 2px solid #d9e6e8; border-radius: 18px; background: #fff; color: #23465a; transition: transform .16s ease, border-color .16s ease, background .16s ease; }
 .harm-card:hover { transform: translateY(-2px); }
 .harm-card span { font-size: 48px; }
+.harm-card .harm-image { width: 100%; max-width: 150px; height: 120px; border-radius: 12px; object-fit: contain; }
 .harm-card strong { max-width: 170px; line-height: 1.5; }
 .harm-card.selected { border-color: #d98888; background: #fff4f3; box-shadow: 0 0 0 3px #f8e5e2; }
 .lungs-demo { min-height: 330px; display: flex; align-items: center; justify-content: center; gap: clamp(18px, 4vw, 42px); padding: 22px; border-radius: 21px; background: linear-gradient(145deg, #edf8f7, #cfe5db); }
@@ -678,7 +679,10 @@ button:focus-visible, input:focus-visible {
 .air-warning.danger { border: 2px solid #db7777; background: #fff0f0; color: #8d3030; }
 .air-warning.good { border: 2px solid #77a96c; background: #eef8e9; color: #3d6638; }
 .air-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; margin-top: 13px; }
-.air-btn { min-width: 0; min-height: 62px; padding: 9px 12px; border: 1px solid transparent; border-radius: 15px; font-size: 16px; font-weight: 800; line-height: 1.4; }
+.air-btn { min-width: 0; min-height: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 9px 12px; border: 1px solid transparent; border-radius: 15px; font-size: 16px; font-weight: 800; line-height: 1.4; text-align: center; }
+.air-btn .air-btn-image { width: min(100%, 132px); height: 100px; border-radius: 10px; object-fit: contain; }
+.air-btn-images { width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.air-btn-images .air-btn-image { width: min(44%, 100px); height: 88px; }
 .air-btn.danger { border-color: #f0d7d4; background: #f9e9e7; color: #7d4141; }
 .air-btn.good { border-color: #d7e8d0; background: #e8f3e3; color: #466642; }
 .air-btn:hover { filter: brightness(.98); }
@@ -697,48 +701,55 @@ button:focus-visible, input:focus-visible {
 .assessment hr { margin: 22px 0; border: 0; border-top: 1px solid var(--line); }
 .person-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
 .person-card { min-width: 0; height: 158px; border: 2px solid #d7e6e8; border-radius: 17px; background: #fff; color: #23465a; transition: background .16s ease, border-color .16s ease; }
-.person-card span { display: block; font-size: 68px; }
-.person-card .person-icon { width: 68px; height: 68px; margin: 0 auto; }
+.person-card .person-art { display: block; width: min(100%, 110px); height: 100px; margin: 0 auto 5px; border-radius: 12px; object-fit: contain; }
 .person-card.selected { border-color: #65b1c0; background: #eef8f9; }
 .reason-options, .danger-options { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
 .reason-options button, .danger-options button { min-height: 48px; padding: 8px 15px; border: 1px solid #d8e7e9; border-radius: 12px; background: #fff; font-weight: 800; }
 .correct { border-color: #76a96c !important; background: #e7f5e4 !important; }
-.organ-drop { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 1fr); align-items: center; gap: 12px; padding: 15px; border: 1px solid var(--line); border-radius: 19px; background: #fff; }
-.body-outline { position: relative; height: 285px; }
-.body-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.mouth, .nose { position: absolute; right: calc(50% - 18px); font-size: 12px; font-weight: 800; }
-.nose { top: 42px; }
-.mouth { top: 67px; }
-.trachea-label { position: absolute; top: 127px; right: calc(50% - 20px); font-size: 12px; }
-.lung-label { position: absolute; top: 184px; font-size: 12px; }
-.lung-label.left { right: calc(50% - 95px); }
-.lung-label.right { left: calc(50% - 95px); }
-.organ-targets { display: grid; gap: 8px; }
-.organ-target { min-height: 47px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border: 2px solid #b7d1d6; border-radius: 12px; background: #edf7f8; font-weight: 800; }
-.target-gap { width: 34px; min-height: 34px; display: grid; place-items: center; border: 2px dashed #82abb4; border-radius: 8px; font-size: 12px; }
-.organ-bank { margin-top: 12px; }
+.organ-drop { display: flex; flex-direction: column; gap: 12px; padding: 15px; border: 1px solid var(--line); border-radius: 19px; background: #fff; }
+.organ-map { position: relative; width: min(100%, 760px); height: clamp(330px, 42vw, 420px); margin-inline: auto; }
+.organ-map .body-art { position: absolute; inset: 0 auto 0 50%; width: auto; max-width: 55%; height: 100%; transform: translateX(-50%); object-fit: contain; }
+.organ-target { position: absolute; z-index: 1; width: min(29%, 170px); min-height: 48px; display: grid; place-items: center; padding: 6px; border: 2px dashed #82abb4; border-radius: 12px; background: #f7fcfc; font-weight: 800; }
+.organ-target.nose { top: 25%; left: 0; }
+.organ-target.mouth { top: 40%; left: 0; }
+.organ-target.trachea { top: 49%; right: 0; }
+.organ-target.lung-target { top: 69%; right: 0; }
+.organ-target.correct { border-style: solid; }
+.target-gap { width: 100%; min-height: 34px; display: grid; place-items: center; border-radius: 8px; color: #58747e; font-size: 13px; text-align: center; }
+.organ-bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.organ-bank .organ-word { min-width: min(140px, 45%); cursor: grab; }
+.organ-bank .organ-word:active { cursor: grabbing; }
 
 .correction { padding: clamp(13px, 2.5vw, 19px); text-align: center; font-size: 18px; }
 .correction p { line-height: 1.8; }
 .wrong-word { padding: 4px 9px; border: 2px solid #e49a9a; border-radius: 8px; background: #fff1f1; font-size: 17px; font-weight: 800; }
 .word-options { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 13px; }
 .word-options button { min-width: 110px; min-height: 42px; border: 1px solid #bdd2d5; border-radius: 10px; background: #fff; font-weight: 800; }
-.danger-room { position: relative; height: clamp(210px, 34vw, 300px); overflow: hidden; border: 2px solid #d9ceb9; border-radius: 19px; background: linear-gradient(#f7f1e7, #eee1cb); }
-.bed { position: absolute; inset: auto 18px 24px auto; display: grid; justify-items: center; font-size: clamp(62px, 9vw, 90px); }
-.bed .icon { width: clamp(58px, 8vw, 72px); height: clamp(58px, 8vw, 72px); }
-.bed span { display: block; text-align: center; font-size: 15px; }
-.kannon-hotspot { position: absolute; inset: auto auto 45px 22%; width: 66px; height: 66px; display: grid; place-items: center; border: 3px dashed #b85b5b; border-radius: 50%; background: #fff; font-size: 35px; }
-.kannon-hotspot.selected { border-style: solid; background: #ffe8e8; }
-.window-room { position: absolute; inset: 22px auto auto 24px; }
-.result { min-height: calc(100vh - 190px); display: flex; flex-direction: column; align-items: center; justify-content: center; padding-block: 18px; text-align: center; }
-.confetti { font-size: clamp(27px, 5vw, 40px); }
-.medal { font-size: clamp(100px, 16vw, 150px); filter: drop-shadow(0 12px 12px rgba(100,80,30,.2)); animation: pop 1s ease-out; }
-.result h1 { margin: 4px 0; color: #21445c; font-size: clamp(25px, 4vw, 38px); line-height: 1.4; }
-.score { margin: 8px 0; color: #21869a; font-size: clamp(58px, 10vw, 78px); font-weight: 800; line-height: 1; }
-.score small { color: #718799; font-size: 26px; }
-.result-message { font-size: clamp(17px, 2.5vw, 20px); }
-.result-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
-@keyframes pop { from { transform: scale(.2) rotate(-20deg); } to { transform: scale(1); } }
+.danger-room { position: relative; width: min(100%, 560px); aspect-ratio: 1; margin-inline: auto; overflow: hidden; border: 2px solid #d9ceb9; border-radius: 19px; background: #e5edf0; }
+.danger-room-image { display: block; width: 100%; height: 100%; object-fit: contain; }
+.kannon-hotspot { position: absolute; top: 73%; left: 72%; width: 36%; aspect-ratio: 1; transform: translate(-50%, -50%); padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; touch-action: manipulation; }
+.kannon-marker { width: 100%; height: 100%; overflow: visible; visibility: hidden; opacity: 0; pointer-events: none; transition: opacity .2s ease, visibility .2s ease; }
+.kannon-marker circle { fill: none; stroke: #ef4343; stroke-width: 3.5; filter: drop-shadow(0 0 3px rgba(255,255,255,.9)); }
+.kannon-marker .marker-alert { fill: #ef4343; stroke: #fff; stroke-width: 2; stroke-linejoin: round; }
+.kannon-marker .marker-alert-outline { fill: none; stroke: rgba(239,67,67,.45); stroke-width: 7; stroke-linejoin: round; }
+.kannon-marker text { fill: #fff; font: 900 29px Arial, sans-serif; text-anchor: middle; dominant-baseline: central; }
+.kannon-hotspot.selected .kannon-marker { visibility: visible; opacity: 1; }
+.kannon-hotspot:focus-visible { outline: 3px solid #fff; box-shadow: 0 0 0 6px #d84242; }
+.result { min-height: calc(100vh - 190px); display: grid; place-items: center; padding-block: 18px; text-align: center; }
+.result-card { width: min(100%, 620px); display: flex; flex-direction: column; align-items: center; padding: clamp(16px, 4vw, 28px); border: 1px solid #e8dfc7; border-radius: 24px; background: linear-gradient(160deg, #fffef9, #fff9e9); box-shadow: 0 12px 32px rgba(99, 79, 35, .12); }
+.result-award { position: relative; width: clamp(150px, 34vw, 225px); margin: -4px 0 2px; animation: pop 750ms cubic-bezier(.2,.8,.2,1) both; }
+.result-award img { display: block; width: 100%; height: auto; }
+.result-award strong { position: absolute; top: 72%; left: 50%; width: 76%; transform: translate(-50%, -50%) rotate(-2deg); color: #77512f; font-size: clamp(10px, 2vw, 14px); font-weight: 900; line-height: 1.25; }
+.result h1 { margin: 1px 0 3px; color: #21445c; font-size: clamp(25px, 5vw, 36px); line-height: 1.35; }
+.result-card > .speaker { margin-top: 3px; }
+.result-message { margin: 5px 0 12px; color: #536d79; font-size: clamp(16px, 2.5vw, 19px); font-weight: 700; }
+.result-score { width: min(100%, 410px); display: flex; align-items: center; justify-content: center; gap: 9px; padding: 10px 14px; border: 1px solid #e9dcaa; border-radius: 999px; background: #fff; color: #644f25; font-weight: 900; }
+.result-score span { color: #e5b734; white-space: nowrap; }
+.result-skills { width: min(100%, 470px); display: grid; gap: 8px; margin: 12px 0 2px; padding: 0; list-style: none; text-align: start; }
+.result-skills li { display: flex; align-items: center; gap: 8px; padding: 9px 11px; border: 1px solid #e4eee6; border-radius: 12px; background: rgba(255,255,255,.82); color: #365764; font-size: clamp(14px, 2.3vw, 16px); font-weight: 800; }
+.result-skills .icon { flex: 0 0 auto; color: #48a27a; }
+.result-actions { width: min(100%, 470px); display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
+@keyframes pop { from { transform: scale(.7); opacity: .5; } to { transform: scale(1); opacity: 1; } }
 
 @media (max-width: 760px) {
   .cover-panel { min-height: 0; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: clamp(20px, 6vw, 34px); }
@@ -826,9 +837,10 @@ button:focus-visible, input:focus-visible {
   .drop-basket { min-height: 115px; }
   .person-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .person-card { height: 132px; }
-  .person-card span { font-size: 52px; }
-  .organ-drop { grid-template-columns: minmax(0, 1fr); }
-  .body-outline { width: min(100%, 360px); height: 270px; margin-inline: auto; }
+  .person-card .person-art { height: 82px; }
+  .organ-map { height: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .organ-map .body-art { position: static; grid-column: 1 / -1; width: min(100%, 280px); max-width: 100%; height: 260px; margin-inline: auto; transform: none; }
+  .organ-target { position: static; width: auto; min-height: 46px; padding: 5px; }
   .breath-btn { min-height: 56px; font-size: 17px; }
   .organ-bank .organ-word { min-width: min(140px, 45%); }
 }
