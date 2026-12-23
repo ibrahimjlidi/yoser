@@ -110,14 +110,18 @@ function showAudioStatus(message: string) {
   audioStatusTimer = window.setTimeout(() => { status.hidden = true }, 6000)
 }
 function stopPromptAudio() {
+  promptAudioGeneration++
   promptAudio?.pause()
+  promptAudio?.removeAttribute('src')
+  promptAudio?.load()
   promptAudio = null
   promptAudioId = null
 }
-function loadLocalAudio(audio: HTMLAudioElement, id: string, onMissing: () => void) {
+function loadLocalAudio(audio: HTMLAudioElement, id: string, isCurrent: () => boolean, onMissing: () => void) {
   const extensions: AudioExtension[] = ['mp3', 'wav', 'm4a', 'mp3.m4a', 'mp3.mp3']
   let nextExtension = 0
   const loadNext = () => {
+    if (!isCurrent()) return
     const extension = extensions[nextExtension++]
     if (!extension) {
       onMissing()
@@ -128,6 +132,7 @@ function loadLocalAudio(audio: HTMLAudioElement, id: string, onMissing: () => vo
       if (failed) return
       failed = true
       audio.removeEventListener('error', retry)
+      if (!isCurrent()) return
       loadNext()
     }
     audio.addEventListener('error', retry, { once: true })
@@ -139,8 +144,13 @@ function loadLocalAudio(audio: HTMLAudioElement, id: string, onMissing: () => vo
 }
 let promptAudio: HTMLAudioElement | null = null
 let promptAudioId: string | null = null
-function playRecording(id: string) {
+let promptAudioGeneration = 0
+function playRecording(id: string, keepVideo?: HTMLVideoElement) {
+  document.querySelectorAll<HTMLVideoElement>('.scene-video').forEach(video => {
+    if (video !== keepVideo) video.pause()
+  })
   stopPromptAudio()
+  const generation = promptAudioGeneration
   const audio = new Audio()
   promptAudio = audio
   promptAudioId = id
@@ -150,7 +160,7 @@ function playRecording(id: string) {
       promptAudioId = null
     }
   }, { once: true })
-  loadLocalAudio(audio, id, () => {
+  loadLocalAudio(audio, id, () => promptAudio === audio && promptAudioGeneration === generation, () => {
     if (promptAudio === audio) {
       promptAudio = null
       promptAudioId = null
@@ -264,6 +274,15 @@ function setupMedia(stage:HTMLElement) {
   const video=stage.querySelector<HTMLVideoElement>('.scene-video')
   if (!video) return
   const narrationId=video.dataset.narrationAudio
+  const muteButton=card.querySelector<HTMLButtonElement>('[data-media-mute]')
+  if(narrationId&&muteButton){
+    video.muted=true
+    muteButton.disabled=true
+    muteButton.setAttribute('aria-label','صوت الفيديو مكتوم أثناء قراءة التعليق')
+    muteButton.setAttribute('title','صوت الفيديو مكتوم أثناء قراءة التعليق')
+    muteButton.setAttribute('aria-pressed','true')
+    muteButton.innerHTML=icon('volume-off')
+  }
   const formatTime=(seconds:number)=>`${Math.floor(seconds/60)}:${String(Math.floor(seconds%60)).padStart(2,'0')}`
   const update=()=>{
     const duration=Number.isFinite(video.duration)&&video.duration>0?video.duration:0
@@ -274,11 +293,6 @@ function setupMedia(stage:HTMLElement) {
   video.addEventListener('loadedmetadata',update)
   video.addEventListener('durationchange',update)
   video.addEventListener('timeupdate',update)
-  video.addEventListener('play',()=>{
-    if(!narrationId)return
-    if(promptAudioId===narrationId&&promptAudio)promptAudio.play().catch(()=>showAudioStatus('تعذّر تشغيل التسجيل الصوتي.'))
-    else playRecording(narrationId)
-  })
   video.addEventListener('pause',()=>{
     if(narrationId&&promptAudioId===narrationId)promptAudio?.pause()
   })
@@ -289,18 +303,25 @@ function setupMedia(stage:HTMLElement) {
   video.addEventListener('error',()=>showAudioStatus('تعذّر تحميل الفيديو. تحقّق من وجود ملفه في مجلد public/video.'),{once:true})
   card.querySelector('[data-media-play]')?.addEventListener('click',()=>{
     stopPromptAudio()
-    video.play().catch(()=>showAudioStatus('تعذّر تشغيل الفيديو على هذا الجهاز.'))
+    video.play().then(()=>{
+      if(narrationId)playRecording(narrationId,video)
+    }).catch(()=>showAudioStatus('تعذّر تشغيل الفيديو على هذا الجهاز.'))
   })
   card.querySelector('[data-media-pause]')?.addEventListener('click',()=>video.pause())
   card.querySelector('[data-media-restart]')?.addEventListener('click',()=>{
     const wasPlaying=!video.paused
     if(video.readyState>0)video.currentTime=0
-    if(narrationId&&wasPlaying)playRecording(narrationId)
-    else if(narrationId&&promptAudioId===narrationId)stopPromptAudio()
-    if(wasPlaying)video.play().catch(()=>showAudioStatus('تعذّر تشغيل الفيديو على هذا الجهاز.'))
+    if(narrationId&&!wasPlaying&&promptAudioId===narrationId)stopPromptAudio()
+    if(wasPlaying)video.play().then(()=>{
+      if(narrationId)playRecording(narrationId,video)
+    }).catch(()=>showAudioStatus('تعذّر تشغيل الفيديو على هذا الجهاز.'))
     update()
   })
-  card.querySelector('[data-media-mute]')?.addEventListener('click',event=>{
+  muteButton?.addEventListener('click',event=>{
+    if(narrationId){
+      showAudioStatus('يُكتم صوت الفيديو أثناء تشغيل التعليق الصوتي لتجنّب تداخل الأصوات.')
+      return
+    }
     video.muted=!video.muted
     const button=event.currentTarget as HTMLButtonElement
     const label=video.muted?'تشغيل الصوت':'كتم الصوت'
