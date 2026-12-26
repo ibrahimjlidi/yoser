@@ -5,6 +5,8 @@ export type State = {
   prediction2: string
   lesson2Predictions: string[]
   completed: Record<string, boolean>
+  reviewAnswers: Record<string, boolean>
+  activity12Answers: Record<string, string>
   normalBreathCount: number
   score: number
   [key: string]: unknown
@@ -36,6 +38,10 @@ export type PageAssets = {
   respiratoryBoyIllustration: string
   kanounBedroomIllustration: string
   awardIllustration: string
+  exhaleIllustration: string
+  inhaleIllustration: string
+  expandedChestIllustration: string
+  airEntryIllustration: string
 }
 
 export type PageContext = {

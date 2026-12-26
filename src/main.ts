@@ -17,6 +17,10 @@ import respiratorySystemIllustration from './assets/respiratory-system.svg'
 import respiratoryBoyIllustration from './assets/respiratory-boy.png'
 import kanounBedroomIllustration from './assets/danger-kanoun-bedroom.png'
 import awardIllustration from './assets/win.png'
+import exhaleIllustration from './assets/zafir.png'
+import inhaleIllustration from './assets/chahi9.png'
+import expandedChestIllustration from './assets/big.png'
+import airEntryIllustration from './assets/free.png'
 import type { IconName, PageContext, State } from './pages/types'
 import { renderScreen0 } from './pages/screen-0'
 import { renderScreen1 } from './pages/screen-1'
@@ -32,14 +36,23 @@ import { renderScreen10 } from './pages/screen-10'
 import { renderScreen11 } from './pages/screen-11'
 import { renderScreen12 } from './pages/screen-12'
 import { renderScreen13 } from './pages/screen-13'
+import { renderScreen14 } from './pages/screen-14'
+import { renderScreen15 } from './pages/screen-15'
+import { renderScreen16 } from './pages/screen-16'
 
 const defaults: State = {
   screen: 1, lesson2Unlocked: false, prediction1: '', prediction2: '',
-  lesson2Predictions: [], completed: {}, normalBreathCount: 0, score: 0,
+  lesson2Predictions: [], completed: {}, reviewAnswers: {}, activity12Answers: {}, normalBreathCount: 0, score: 0,
 }
 let saved: Partial<State> = {}
 try { saved = JSON.parse(localStorage.getItem('alyosser-state') || '{}') } catch {}
-const state: State = { ...defaults, ...saved, completed: { ...defaults.completed, ...(saved.completed || {}) } }
+const state: State = {
+  ...defaults,
+  ...saved,
+  completed: { ...defaults.completed, ...(saved.completed || {}) },
+  reviewAnswers: { ...defaults.reviewAnswers, ...(saved.reviewAnswers || {}) },
+  activity12Answers: { ...defaults.activity12Answers, ...(saved.activity12Answers || {}) },
+}
 state.screen = 0
 let teacherDiscussionMode = false
 
@@ -51,11 +64,12 @@ const screenTitles: Record<number, string> = {
   4:'الدّرس الأول: لاحِظ – القفص الصدري', 5:'الدّرس الأول: لاحِظ – العدّ',
   6:'الدّرس الأول: فسّر', 7:'الدّرس الثاني: وضعية الانطلاق', 8:'الدّرس الثاني: مرحلة التنبؤ',
   9:'الدّرس الثاني: لاحِظ', 10:'الدّرس الثاني: فسّر', 11:'الأنشطة التقييمية – ج1',
-  12:'الأنشطة التقييمية – ج2', 13:'النتيجة النهائية والوسام',
+  12:'الأنشطة التقييمية – ج2', 13:'الأنشطة التقييمية – ج3', 14:'الأنشطة التقييمية – ج4',
+  15:'النتيجة النهائية والوسام', 16:'مراجعة درس التنفس',
 }
 const headerAudioIds: Record<number, string> = {
   1:'a02', 2:'a04', 3:'a06', 4:'a11', 5:'a14', 6:'a20', 7:'a22',
-  8:'a24', 9:'a26', 10:'a32', 11:'a34', 12:'a38', 13:'a43',
+  8:'a24', 9:'a26', 10:'a32', 11:'a34', 12:'a38', 15:'a43',
 }
 
 const iconShapes: Record<IconName, string> = {
@@ -211,21 +225,24 @@ function videoPlayer(title:string, visual:string, caption:string) {
 }
 function header() {
   const modeLabel = teacherDiscussionMode ? 'إظهار النصوص' : 'عرض المشهد دون نصوص'
-  const titleAudioId = headerAudioIds[state.screen] || 'a02'
+  const titleAudioId = headerAudioIds[state.screen]
+  const audioLabel = titleAudioId ? 'الاستماع إلى تعليمات الشاشة' : 'التسجيل الصوتي لهذه الشاشة غير متوفر'
   return `<header class="topbar backdrop-blur-xl"><button class="home-btn inline-flex items-center gap-2 transition-all duration-200" type="button" id="homeBtn">${icon('home',21)}<b>الرئيسية</b></button>
     <div class="brand"><img class="brand-logo" src="${import.meta.env.BASE_URL}logo.png" alt=""><div class="brand-copy"><strong>اليُسر | Al Yosser</strong><small>${screenTitles[state.screen]}</small></div></div>
     <button class="teacher-mode-btn inline-flex items-center justify-center gap-2 transition-all duration-200" type="button" id="teacherModeBtn" aria-label="${modeLabel}" aria-pressed="${teacherDiscussionMode}" title="${modeLabel}">${icon(teacherDiscussionMode?'eye-off':'eye',19)}<span class="teacher-mode-label">${modeLabel}</span></button>
-    <button class="global-speaker transition-colors duration-200" type="button" data-audio-id="${titleAudioId}" title="الاستماع إلى تعليمات الشاشة" aria-label="الاستماع إلى تعليمات الشاشة">${icon('volume',22)}</button></header>`
+    <button class="global-speaker transition-colors duration-200" type="button" ${titleAudioId ? `data-audio-id="${titleAudioId}"` : 'disabled'} title="${audioLabel}" aria-label="${audioLabel}">${icon('volume',22)}</button></header>`
 }
 function canNext() {
+  if (state.screen === 13) return !!state.completed.screen12Activity5Safe && !!state.completed.screen12Activity5
+  if (state.screen === 14) return !!state.completed.screen12Activity6
   if ([3,6,8,10,11,12].includes(state.screen)) return !!state.completed[`screen${state.screen}`]
   return true
 }
 function footer() {
-  const nextLabels:Record<number,string>={2:'التالي: ابدأ التوقّع',4:'التالي: عدّاد التنفس',5:'التالي: فسّر',6:'التالي: القواعد الصحية',7:'التالي: تنبّأ',9:'التالي: فسّر',10:'التالي: التقييم'}
-  const backLabel=state.screen===1?'العودة إلى الرئيسية':'العودة'
+  const nextLabels:Record<number,string>={2:'التالي: ابدأ التوقّع',4:'التالي: عدّاد التنفس',5:'التالي: فسّر',6:'التالي: القواعد الصحية',7:'التالي: تنبّأ',9:'التالي: فسّر',10:'التالي: التقييم',11:'التالي: النشاط الثالث والرابع',12:'التالي: النشاط الخامس والسادس',13:'التالي: النشاط السابع',14:'التالي: النتيجة'}
+  const backLabel=state.screen===1||state.screen===16?'العودة إلى الرئيسية':'العودة'
   return `<footer class="bottombar"><button class="nav-btn back inline-flex items-center justify-center gap-2 transition-all duration-200" type="button" id="backBtn" ${state.screen===1?'disabled':''}>${icon('arrow-right',18)}<span>${backLabel}</span></button>
-    ${state.screen===1||state.screen===13?'':`<button class="nav-btn next inline-flex items-center justify-center gap-2 transition-all duration-200" type="button" id="nextBtn" ${canNext()?'':'disabled'}><span>${nextLabels[state.screen]||'التالي'}</span>${icon('arrow-left',18,'text-white')}</button>`}</footer>`
+    ${state.screen===1||state.screen===15||state.screen===16?'':`<button class="nav-btn next inline-flex items-center justify-center gap-2 transition-all duration-200" type="button" id="nextBtn" ${canNext()?'':'disabled'}><span>${nextLabels[state.screen]||'التالي'}</span>${icon('arrow-left',18,'text-white')}</button>`}</footer>`
 }
 function shell(content:string) {
   app.innerHTML=`<div class="app-shell min-h-screen font-arabic ${teacherDiscussionMode?'teacher-discussion':''}">${header()}<div class="audio-status" id="audioStatus" role="status" aria-live="polite" hidden></div><main class="screen mx-auto">${progressTrack()}${content}</main>${footer()}</div>`
@@ -257,8 +274,8 @@ function bindGlobal() {
     button.innerHTML=`${icon(teacherDiscussionMode?'eye-off':'eye',19)}<span class="teacher-mode-label">${label}</span>`
   })
   document.querySelector('#homeBtn')?.addEventListener('click',()=>{if(confirm('هل تريد العودة إلى الشاشة الرئيسية؟')) goScreen(1)})
-  document.querySelector('#backBtn')?.addEventListener('click',()=>{if(state.screen>1) goScreen(state.screen-1)})
-  document.querySelector('#nextBtn')?.addEventListener('click',()=>{if(canNext()) goScreen(Math.min(13,state.screen+1))})
+  document.querySelector('#backBtn')?.addEventListener('click',()=>{if(state.screen===16)goScreen(1);else if(state.screen>1)goScreen(state.screen-1)})
+  document.querySelector('#nextBtn')?.addEventListener('click',()=>{if(canNext()) goScreen(Math.min(15,state.screen+1))})
   document.querySelectorAll<HTMLElement>('[data-media-stage]').forEach(setupMedia)
 }
 function goScreen(screen:number) {
@@ -385,7 +402,18 @@ function setupDropActivity(key:string,answers:string[],onComplete:()=>void){
     hideRetryFeedback(key)
     check()
   }
-  function check(){if(zones.every((z,i)=>z.textContent===answers[i])){hideRetryFeedback(key);state.completed[key==='screen6'?'screen6':'screen10']=true;onComplete();playRecording(key==='screen6'?'a21':'a33');const b=document.querySelector<HTMLButtonElement>('.nav-btn.next');if(b)b.disabled=false}}
+  function check(){
+    if(!zones.every((zone,index)=>zone.textContent===answers[index]))return
+    hideRetryFeedback(key)
+    if(key==='screen6')state.completed.screen6=true
+    else if(key==='screen10')state.completed.screen10=true
+    onComplete()
+    if(key==='screen6'||key==='screen10'){
+      playRecording(key==='screen6'?'a21':'a33')
+      const next=document.querySelector<HTMLButtonElement>('.nav-btn.next')
+      if(next)next.disabled=false
+    }else playRecording('a01')
+  }
 }
 function setupSortActivity(){
   let placed=0
@@ -438,6 +466,10 @@ const pageContext: PageContext = {
     respiratoryBoyIllustration,
     kanounBedroomIllustration,
     awardIllustration,
+    exhaleIllustration,
+    inhaleIllustration,
+    expandedChestIllustration,
+    airEntryIllustration,
   },
   shell,
   speaker,
@@ -470,6 +502,9 @@ function render() {
     case 11: renderScreen11(pageContext); break
     case 12: renderScreen12(pageContext); break
     case 13: renderScreen13(pageContext); break
+    case 14: renderScreen14(pageContext); break
+    case 15: renderScreen15(pageContext); break
+    case 16: renderScreen16(pageContext); break
   }
 }
 
