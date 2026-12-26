@@ -42,6 +42,12 @@ export type PageAssets = {
   inhaleIllustration: string
   expandedChestIllustration: string
   airEntryIllustration: string
+  activityImage1: string
+  activityImage2: string
+  activityImage3: string
+  activityImage4: string
+  activityImage5: string
+  activityImage6: string
 }
 
 export type PageContext = {

@@ -21,6 +21,12 @@ import exhaleIllustration from './assets/zafir.png'
 import inhaleIllustration from './assets/chahi9.png'
 import expandedChestIllustration from './assets/big.png'
 import airEntryIllustration from './assets/free.png'
+import activityImage1 from './assets/1.png'
+import activityImage2 from './assets/2.png'
+import activityImage3 from './assets/3.png'
+import activityImage4 from './assets/4.jpeg'
+import activityImage5 from './assets/5.png'
+import activityImage6 from './assets/6.png'
 import type { IconName, PageContext, State } from './pages/types'
 import { renderScreen0 } from './pages/screen-0'
 import { renderScreen1 } from './pages/screen-1'
@@ -470,6 +476,12 @@ const pageContext: PageContext = {
     inhaleIllustration,
     expandedChestIllustration,
     airEntryIllustration,
+    activityImage1,
+    activityImage2,
+    activityImage3,
+    activityImage4,
+    activityImage5,
+    activityImage6,
   },
   shell,
   speaker,

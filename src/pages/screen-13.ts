@@ -2,17 +2,17 @@ import type { PageContext } from './types'
 
 export function renderScreen13(ctx: PageContext) {
   const { state, shell, save, retryFeedbackMarkup, setupDropActivity } = ctx
-  const { exhaleIllustration, inhaleIllustration, openWindowIllustration, cigaretteFactoryIllustration, runnerScene, forestIllustration, kanounBedroomIllustration } = ctx.assets
+  const { exhaleIllustration, inhaleIllustration } = ctx.assets
   const activity5Done = state.completed.screen12Activity5Safe === true
   const activity6Done = state.completed.screen12Activity5 === true
   const words = ['الأنف', 'الشهيق', 'الزفير']
   const behaviorCards = [
-    { id: 'ventilate', image: openWindowIllustration, alt: 'غرفة جيدة التهوية', text: 'تهوية الغرفة كل صباح', answer: 'safe' },
-    { id: 'traffic', image: ctx.assets.cityCountryScene, alt: 'هواء المدينة الملوّث بدخان السيارات', text: 'اللعب قرب دخان السيارات', answer: 'harmful' },
-    { id: 'exercise', image: runnerScene, alt: 'طفل يمارس الرياضة في الهواء الطلق', text: 'ممارسة الرياضة في الهواء الطلق', answer: 'safe' },
-    { id: 'smoking', image: cigaretteFactoryIllustration, alt: 'أشخاص يدخنون', text: 'الجلوس قرب المدخنين', answer: 'harmful' },
-    { id: 'trees', image: forestIllustration, alt: 'أطفال يغرسون الأشجار', text: 'غرس الأشجار والمحافظة عليها', answer: 'safe' },
-    { id: 'kanoun', image: kanounBedroomIllustration, alt: 'طفل نائم قرب كانون مشتعل', text: 'النوم قرب كانون مشتعل', answer: 'harmful' },
+    { id: 'exercise', image: ctx.assets.activityImage1, alt: 'طفل يركض في حديقة هواؤها نقي', text: 'ممارسة الرياضة في الهواء الطلق', answer: 'safe' },
+    { id: 'traffic', image: ctx.assets.activityImage2, alt: 'طفل قرب دخان السيارات الملوّث', text: 'اللعب قرب دخان السيارات', answer: 'harmful' },
+    { id: 'ventilate', image: ctx.assets.activityImage3, alt: 'طفل يفتح نافذة تهوية غرفته', text: 'تهوية الغرفة كل صباح', answer: 'safe' },
+    { id: 'kanoun', image: ctx.assets.activityImage4, alt: 'طفل نائم قرب كانون مشتعل', text: 'النوم قرب كانون مشتعل', answer: 'harmful' },
+    { id: 'trees', image: ctx.assets.activityImage5, alt: 'طفل يسقي شجرة صغيرة', text: 'غرس الأشجار والمحافظة عليها', answer: 'safe' },
+    { id: 'smoking', image: ctx.assets.activityImage6, alt: 'رجل يدخن أمام طفل يسعل', text: 'الجلوس قرب المدخنين', answer: 'harmful' },
   ]
 
   shell(`<section class="assessment">
