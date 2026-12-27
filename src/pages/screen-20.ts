@@ -1,0 +1,25 @@
+import type { PageContext } from './types'
+import { bindReview13Responses, completeReview13, review13Header, showReview13Feedback } from './review13'
+
+export function renderScreen20(ctx: PageContext) {
+  const { state, shell } = ctx
+  const id = 'q5'
+  const matches = [
+    ['الأنف', 'nose'],
+    ['القصبة الهوائية', 'trachea'],
+    ['الرئتان', 'lungs'],
+  ]
+  const functions = [
+    ['warm-filter', 'تسخين وترشيح الهواء'],
+    ['transport', 'نقل الهواء إلى الرئتين'],
+    ['exchange', 'تبادل الغازات مع الدم'],
+  ]
+  shell(`<section class="review-page review-page-single">${review13Header(state, 5)}<div class="review-grid"><article class="review-question" data-review-question="${id}"><div class="review-question-title"><span>السؤال 5</span><strong>صِل كل عضو بوظيفته المناسبة.</strong></div><div class="review-answer review-matches">${matches.map(([organ, key]) => `<label><strong>${organ}</strong><select aria-label="وظيفة ${organ}" data-review-response="${id}-${key}"><option value="">اختر الوظيفة</option>${functions.map(([value, label]) => `<option value="${value}">${label}</option>`).join('')}</select></label>`).join('')}</div><p class="review-feedback" data-review-feedback role="status" aria-live="polite" hidden></p><button class="primary review-check" type="button" data-review-check>تحقّق من الإجابة</button></article></div></section>`)
+  const card = document.querySelector<HTMLElement>(`[data-review-question="${id}"]`)!
+  bindReview13Responses(ctx, card)
+  card.querySelector<HTMLButtonElement>('[data-review-check]')!.addEventListener('click', () => {
+    const correct = matches.every(([, key], index) => card.querySelector<HTMLSelectElement>(`[data-review-response="${id}-${key}"]`)?.value === functions[index][0])
+    if (!correct) return showReview13Feedback(card, 'حاول مرة أخرى، وفكّر في وظيفة كل عضو.')
+    completeReview13(ctx, card, id)
+  })
+}

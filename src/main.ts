@@ -27,6 +27,13 @@ import activityImage3 from './assets/3.png'
 import activityImage4 from './assets/4.jpeg'
 import activityImage5 from './assets/5.png'
 import activityImage6 from './assets/6.png'
+import question1Image from './assets/question1.png'
+import question1SecondImage from './assets/question1-2.png'
+import question3Image from './assets/question3.png'
+import question4Image from './assets/question4.png'
+import question23Image from './assets/question23.png'
+import questionBreathingIllustration from './assets/question-breathing.png'
+import questionRunningImage from './assets/question-running.png'
 import type { IconName, PageContext, State } from './pages/types'
 import { renderScreen0 } from './pages/screen-0'
 import { renderScreen1 } from './pages/screen-1'
@@ -45,19 +52,32 @@ import { renderScreen13 } from './pages/screen-13'
 import { renderScreen14 } from './pages/screen-14'
 import { renderScreen15 } from './pages/screen-15'
 import { renderScreen16 } from './pages/screen-16'
+import { renderScreen17 } from './pages/screen-17'
+import { renderScreen18 } from './pages/screen-18'
+import { renderScreen19 } from './pages/screen-19'
+import { renderScreen20 } from './pages/screen-20'
+import { renderScreen21 } from './pages/screen-21'
+import { renderScreen22 } from './pages/screen-22'
+import { renderScreen23 } from './pages/screen-23'
+import { renderScreen24 } from './pages/screen-24'
+import { renderScreen25 } from './pages/screen-25'
+import { renderScreen26 } from './pages/screen-26'
+import { renderScreen27 } from './pages/screen-27'
+import { renderScreen28 } from './pages/screen-28'
 
 const defaults: State = {
   screen: 1, lesson2Unlocked: false, prediction1: '', prediction2: '',
-  lesson2Predictions: [], completed: {}, reviewAnswers: {}, activity12Answers: {}, normalBreathCount: 0, score: 0,
+  lesson2Predictions: [], completed: {}, reviewAnswers: {}, review13Answers: {}, review13Responses: {}, review13Version: 0, activity12Answers: {}, normalBreathCount: 0, score: 0,
 }
-let saved: Partial<State> = {}
-try { saved = JSON.parse(localStorage.getItem('alyosser-state') || '{}') } catch {}
+localStorage.removeItem('alyosser-state')
 const state: State = {
   ...defaults,
-  ...saved,
-  completed: { ...defaults.completed, ...(saved.completed || {}) },
-  reviewAnswers: { ...defaults.reviewAnswers, ...(saved.reviewAnswers || {}) },
-  activity12Answers: { ...defaults.activity12Answers, ...(saved.activity12Answers || {}) },
+  lesson2Predictions: [...defaults.lesson2Predictions],
+  completed: { ...defaults.completed },
+  reviewAnswers: { ...defaults.reviewAnswers },
+  review13Answers: { ...defaults.review13Answers },
+  review13Responses: { ...defaults.review13Responses },
+  activity12Answers: { ...defaults.activity12Answers },
 }
 state.screen = 0
 let teacherDiscussionMode = false
@@ -71,7 +91,20 @@ const screenTitles: Record<number, string> = {
   6:'الدّرس الأول: فسّر', 7:'الدّرس الثاني: وضعية الانطلاق', 8:'الدّرس الثاني: مرحلة التنبؤ',
   9:'الدّرس الثاني: لاحِظ', 10:'الدّرس الثاني: فسّر', 11:'الأنشطة التقييمية – ج1',
   12:'الأنشطة التقييمية – ج2', 13:'الأنشطة التقييمية – ج3', 14:'الأنشطة التقييمية – ج4',
-  15:'النتيجة النهائية والوسام', 16:'مراجعة درس التنفس',
+  15:'النتيجة النهائية والوسام',
+  16:'مراجعة درس التنفس – السؤال 1',
+  17:'مراجعة درس التنفس – السؤال 2',
+  18:'مراجعة درس التنفس – السؤال 3',
+  19:'مراجعة درس التنفس – السؤال 4',
+  20:'مراجعة درس التنفس – السؤال 5',
+  21:'مراجعة درس التنفس – السؤال 6',
+  22:'مراجعة درس التنفس – السؤال 7',
+  23:'مراجعة درس التنفس – السؤال 8',
+  24:'مراجعة درس التنفس – السؤال 9',
+  25:'مراجعة درس التنفس – السؤال 10',
+  26:'مراجعة درس التنفس – السؤال 11',
+  27:'مراجعة درس التنفس – السؤال 12',
+  28:'مراجعة درس التنفس – السؤال 13',
 }
 const headerAudioIds: Record<number, string> = {
   1:'a02', 2:'a04', 3:'a06', 4:'a11', 5:'a14', 6:'a20', 7:'a22',
@@ -241,14 +274,15 @@ function header() {
 function canNext() {
   if (state.screen === 13) return !!state.completed.screen12Activity5Safe && !!state.completed.screen12Activity5
   if (state.screen === 14) return !!state.completed.screen12Activity6
+  if (state.screen >= 16 && state.screen <= 28) return !!state.review13Answers[`q${state.screen - 15}`]
   if ([3,6,8,10,11,12].includes(state.screen)) return !!state.completed[`screen${state.screen}`]
   return true
 }
 function footer() {
-  const nextLabels:Record<number,string>={2:'التالي: ابدأ التوقّع',4:'التالي: عدّاد التنفس',5:'التالي: فسّر',6:'التالي: القواعد الصحية',7:'التالي: تنبّأ',9:'التالي: فسّر',10:'التالي: التقييم',11:'التالي: النشاط الثالث والرابع',12:'التالي: النشاط الخامس والسادس',13:'التالي: النشاط السابع',14:'التالي: النتيجة'}
+  const nextLabels:Record<number,string>={2:'التالي: ابدأ التوقّع',4:'التالي: عدّاد التنفس',5:'التالي: فسّر',6:'التالي: القواعد الصحية',7:'التالي: تنبّأ',9:'التالي: فسّر',10:'التالي: التقييم',11:'التالي: النشاط الثالث والرابع',12:'التالي: النشاط الخامس والسادس',13:'التالي: النشاط السابع',14:'التالي: النتيجة',16:'السؤال التالي',17:'السؤال التالي',18:'السؤال التالي',19:'السؤال التالي',20:'السؤال التالي',21:'السؤال التالي',22:'السؤال التالي',23:'السؤال التالي',24:'السؤال التالي',25:'السؤال التالي',26:'السؤال التالي',27:'السؤال التالي',28:'العودة إلى الرئيسية'}
   const backLabel=state.screen===1||state.screen===16?'العودة إلى الرئيسية':'العودة'
   return `<footer class="bottombar"><button class="nav-btn back inline-flex items-center justify-center gap-2 transition-all duration-200" type="button" id="backBtn" ${state.screen===1?'disabled':''}>${icon('arrow-right',18)}<span>${backLabel}</span></button>
-    ${state.screen===1||state.screen===15||state.screen===16?'':`<button class="nav-btn next inline-flex items-center justify-center gap-2 transition-all duration-200" type="button" id="nextBtn" ${canNext()?'':'disabled'}><span>${nextLabels[state.screen]||'التالي'}</span>${icon('arrow-left',18,'text-white')}</button>`}</footer>`
+    ${state.screen===1||state.screen===15?'':`<button class="nav-btn next inline-flex items-center justify-center gap-2 transition-all duration-200" type="button" id="nextBtn" ${canNext()?'':'disabled'}><span>${nextLabels[state.screen]||'التالي'}</span>${icon('arrow-left',18,'text-white')}</button>`}</footer>`
 }
 function shell(content:string) {
   app.innerHTML=`<div class="app-shell min-h-screen font-arabic ${teacherDiscussionMode?'teacher-discussion':''}">${header()}<div class="audio-status" id="audioStatus" role="status" aria-live="polite" hidden></div><main class="screen mx-auto">${progressTrack()}${content}</main>${footer()}</div>`
@@ -281,7 +315,7 @@ function bindGlobal() {
   })
   document.querySelector('#homeBtn')?.addEventListener('click',()=>{if(confirm('هل تريد العودة إلى الشاشة الرئيسية؟')) goScreen(1)})
   document.querySelector('#backBtn')?.addEventListener('click',()=>{if(state.screen===16)goScreen(1);else if(state.screen>1)goScreen(state.screen-1)})
-  document.querySelector('#nextBtn')?.addEventListener('click',()=>{if(canNext()) goScreen(Math.min(15,state.screen+1))})
+  document.querySelector('#nextBtn')?.addEventListener('click',()=>{if(canNext()) {if(state.screen===28)goScreen(1);else if(state.screen>=16)goScreen(state.screen+1);else goScreen(Math.min(15,state.screen+1))}})
   document.querySelectorAll<HTMLElement>('[data-media-stage]').forEach(setupMedia)
 }
 function goScreen(screen:number) {
@@ -482,6 +516,13 @@ const pageContext: PageContext = {
     activityImage4,
     activityImage5,
     activityImage6,
+    question1Image,
+    question1SecondImage,
+    question3Image,
+    question4Image,
+    question23Image,
+    questionBreathingIllustration,
+    questionRunningImage,
   },
   shell,
   speaker,
@@ -517,6 +558,18 @@ function render() {
     case 14: renderScreen14(pageContext); break
     case 15: renderScreen15(pageContext); break
     case 16: renderScreen16(pageContext); break
+    case 17: renderScreen17(pageContext); break
+    case 18: renderScreen18(pageContext); break
+    case 19: renderScreen19(pageContext); break
+    case 20: renderScreen20(pageContext); break
+    case 21: renderScreen21(pageContext); break
+    case 22: renderScreen22(pageContext); break
+    case 23: renderScreen23(pageContext); break
+    case 24: renderScreen24(pageContext); break
+    case 25: renderScreen25(pageContext); break
+    case 26: renderScreen26(pageContext); break
+    case 27: renderScreen27(pageContext); break
+    case 28: renderScreen28(pageContext); break
   }
 }
 

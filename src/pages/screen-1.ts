@@ -21,7 +21,7 @@ export function renderScreen1(ctx: PageContext) {
     <button class="lesson-card review-card" id="reviewLesson" type="button">
       <span class="lesson-number">مراجعة درس التنفس</span>
       <img class="lesson-icon" src="${lungsIllustration}" alt="" aria-hidden="true">
-      <strong>تمارين تفاعلية</strong><small>راجع معلوماتك في عشرة أسئلة</small>
+      <strong>تمارين تفاعلية</strong><small>راجع معلوماتك في ثلاثة عشر سؤالًا</small>
       <span class="lesson-cta">ابدأ المراجعة ${icon('arrow-left',17,'text-white')}</span>
     </button>
   </div></section>`)
