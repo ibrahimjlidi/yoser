@@ -8,7 +8,9 @@ export function renderScreen4(ctx: PageContext) {
   <div class="breath-actions"><button class="breath-btn inhale inline-flex items-center justify-center gap-2 transition-all duration-200" id="inhale" type="button">${icon('arrow-up',22,'text-sky-700')}شهيق</button><button class="breath-btn exhale inline-flex items-center justify-center gap-2 transition-all duration-200" id="exhale" type="button">${icon('arrow-down',22,'text-orange-700')}زفير</button></div>
   <div id="breathResult" class="feedback" aria-live="polite">اضغط على زرٍّ لمشاهدة الحركة</div>`)
   const stage=document.querySelector<HTMLElement>('.media-stage')!
-  stage.insertAdjacentHTML('beforeend',`<div class="breathing-hint" id="breathingHint" aria-hidden="true"><b id="breathingHintArrow">↓</b><span id="breathingHintText">يدخل الهواء إلى الرئتين</span></div>
+  stage.classList.add('with-breathing-companion')
+  stage.insertAdjacentHTML('beforeend',`<aside class="breathing-companion"><strong>تنفّس عادي</strong><div class="breathing-companion-figure"><video src="/video/boy-breathing-closeup.mp4" autoplay loop muted playsinline preload="metadata" aria-label="فيديو لطفل يتنفس بشكل طبيعي"></video></div><div class="breathing-companion-caption"><small>شاهد حركة الصدر أثناء التنفس</small></div></aside>
+  <div class="breathing-hint" id="breathingHint" aria-hidden="true"><b id="breathingHintArrow">↓</b><span id="breathingHintText">يدخل الهواء إلى الرئتين</span></div>
   <div class="breathing-motion" aria-hidden="true"><img src="${lungsIllustration}" alt=""><b id="breathingMotionArrow">↑</b></div>
   <svg class="breathing-airflow" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
     <defs>

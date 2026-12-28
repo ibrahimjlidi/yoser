@@ -34,6 +34,7 @@ import question4Image from './assets/question4.png'
 import question23Image from './assets/question23.png'
 import questionBreathingIllustration from './assets/question-breathing.png'
 import questionRunningImage from './assets/question-running.png'
+import review12CleanAirImage from './assets/review12-clean-air.png'
 import type { IconName, PageContext, State } from './pages/types'
 import { renderScreen0 } from './pages/screen-0'
 import { renderScreen1 } from './pages/screen-1'
@@ -523,6 +524,7 @@ const pageContext: PageContext = {
     question23Image,
     questionBreathingIllustration,
     questionRunningImage,
+    review12CleanAirImage,
   },
   shell,
   speaker,

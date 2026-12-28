@@ -58,6 +58,7 @@ export type PageAssets = {
   question23Image: string
   questionBreathingIllustration: string
   questionRunningImage: string
+  review12CleanAirImage: string
 }
 
 export type PageContext = {
