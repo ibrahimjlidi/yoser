@@ -171,7 +171,7 @@ function stopPromptAudio() {
   promptAudio = null
   promptAudioId = null
 }
-function loadLocalAudio(audio: HTMLAudioElement, id: string, isCurrent: () => boolean, onMissing: () => void) {
+function loadLocalAudio(audio: HTMLAudioElement, id: string, isCurrent: () => boolean, onMissing: () => void, onLoaded?: (audio: HTMLAudioElement) => void) {
   const extensions: AudioExtension[] = ['mp3', 'wav', 'm4a', 'mp3.m4a', 'mp3.mp3']
   let nextExtension = 0
   const loadNext = () => {
@@ -182,24 +182,36 @@ function loadLocalAudio(audio: HTMLAudioElement, id: string, isCurrent: () => bo
       return
     }
     let failed = false
+    const loaded = () => {
+      if (isCurrent()) onLoaded?.(audio)
+    }
     const retry = () => {
       if (failed) return
       failed = true
       audio.removeEventListener('error', retry)
+      audio.removeEventListener('loadedmetadata', loaded)
       if (!isCurrent()) return
       loadNext()
     }
     audio.addEventListener('error', retry, { once: true })
+    audio.addEventListener('loadedmetadata', loaded, { once: true })
     audio.src = audioUrl(id, extension)
     audio.load()
     audio.play().catch(retry)
   }
   loadNext()
 }
+function alignVideoToAudio(video: HTMLVideoElement, audio: HTMLAudioElement) {
+  if (!Number.isFinite(video.duration) || video.duration <= 0 || !Number.isFinite(audio.duration) || audio.duration <= 0) return
+  const videoRate = video.duration / audio.duration
+  video.playbackRate = videoRate
+  const alignedVideoTime = audio.currentTime * videoRate
+  if (Math.abs(video.currentTime - alignedVideoTime) > 0.25) video.currentTime = alignedVideoTime
+}
 let promptAudio: HTMLAudioElement | null = null
 let promptAudioId: string | null = null
 let promptAudioGeneration = 0
-function playRecording(id: string, keepVideo?: HTMLVideoElement) {
+function playRecording(id: string, keepVideo?: HTMLVideoElement, syncVideo?: HTMLVideoElement) {
   document.querySelectorAll<HTMLVideoElement>('.scene-video').forEach(video => {
     if (video !== keepVideo) video.pause()
   })
@@ -209,18 +221,37 @@ function playRecording(id: string, keepVideo?: HTMLVideoElement) {
   promptAudio = audio
   promptAudioId = id
   audio.addEventListener('ended', () => {
-    if (promptAudio === audio) {
-      promptAudio = null
-      promptAudioId = null
+    if (promptAudio !== audio) return
+    if (syncVideo && !syncVideo.ended) {
+      syncVideo.pause()
+      if (Number.isFinite(syncVideo.duration)) syncVideo.currentTime = syncVideo.duration
     }
+    promptAudio = null
+    promptAudioId = null
   }, { once: true })
-  loadLocalAudio(audio, id, () => promptAudio === audio && promptAudioGeneration === generation, () => {
-    if (promptAudio === audio) {
-      promptAudio = null
-      promptAudioId = null
-    }
-    missingRecording(id)
-  })
+  loadLocalAudio(
+    audio,
+    id,
+    () => promptAudio === audio && promptAudioGeneration === generation,
+    () => {
+      if (promptAudio === audio) {
+        promptAudio = null
+        promptAudioId = null
+      }
+      missingRecording(id)
+    },
+    loadedAudio => {
+      if (syncVideo) alignVideoToAudio(syncVideo, loadedAudio)
+    },
+  )
+  if (syncVideo) {
+    audio.addEventListener('timeupdate', () => {
+      if (promptAudio !== audio || audio.paused || syncVideo.paused || syncVideo.ended || !Number.isFinite(syncVideo.duration) || !Number.isFinite(audio.duration) || audio.duration <= 0) return
+      const videoRate = syncVideo.duration / audio.duration
+      const alignedVideoTime = audio.currentTime * videoRate
+      if (Math.abs(syncVideo.currentTime - alignedVideoTime) > 0.35) syncVideo.currentTime = alignedVideoTime
+    })
+  }
 }
 function speaker(_text: string, audioId: string, label='اقرأ بصوت') {
   return `<button class="speaker inline-flex items-center gap-2 rounded-full transition-colors duration-200" type="button" data-audio-id="${audioId}" aria-label="${label}">${icon('volume',18)}<span>${label}</span></button>`
@@ -229,12 +260,12 @@ function lungs(extra='', illustration=lungsIllustration, alt='رسم توضيح�
   return `<div class="lungs ${extra}"><img class="lung-art" src="${illustration}" alt="${alt}"></div>`
 }
 const sceneVideos: Record<number, { file: string; alt: string; narrationId?: string }> = {
-  2: { file: 'sami-holding - Trim.mp4', alt: 'سامي يحبس أنفاسه ثم يشعر بالحاجة إلى التنفس' },
-  4: { file: 'how-we-breathe-inhalatio.mp4', alt: 'فيديو يشرح الشهيق وحركة القفص الصدري' },
-  5: { file: 'sami-s-breathing.mp4', alt: 'فيديو عن التنفس أثناء الراحة والجهد' },
+  2: { file: 'sami-holding - Trim.mp4', alt: 'سامي يحبس أنفاسه ثم يشعر بالحاجة إلى التنفس', narrationId: 'a05' },
+  4: { file: 'how-we-breathe-inhalatio.mp4', alt: 'فيديو يشرح الشهيق وحركة القفص الصدري', narrationId: 'a10' },
+  5: { file: 'sami-s-breathing.mp4', alt: 'فيديو عن التنفس أثناء الراحة والجهد', narrationId: 'a16' },
   6: { file: 'comment-on-respire - Trim.mp4', alt: 'فيديو تفسيري عن حركة التنفس', narrationId: 'a19' },
   7: { file: 'polluted.mp4', alt: 'فيديو عن الهواء الملوث والهواء النقي', narrationId: 'a23' },
-  10: { file: 'four-health.mp4', alt: 'فيديو عن القواعد الصحية للتنفس' },
+  10: { file: 'four-health.mp4', alt: 'فيديو عن القواعد الصحية للتنفس', narrationId: 'a31' },
 }
 function videoPlayer(title:string, visual:string, caption:string) {
   const scene: Record<string, { src: string; alt: string }> = {
@@ -303,7 +334,17 @@ function progressTrack() {
   </nav>`
 }
 function bindGlobal() {
-  document.querySelectorAll<HTMLButtonElement>('[data-audio-id]').forEach(el=>el.addEventListener('click',()=>playRecording(el.dataset.audioId!)))
+  document.querySelectorAll<HTMLButtonElement>('[data-audio-id]').forEach(el=>el.addEventListener('click',()=>{
+    const id = el.dataset.audioId!
+    const linkedVideo = [...document.querySelectorAll<HTMLVideoElement>('.scene-video')].find(video => video.dataset.narrationAudio === id)
+    if (!linkedVideo) {
+      playRecording(id)
+      return
+    }
+    linkedVideo.currentTime = 0
+    linkedVideo.playbackRate = 1
+    linkedVideo.play().then(() => playRecording(id, linkedVideo, linkedVideo)).catch(() => showAudioStatus('تعذّر تشغيل الفيديو على هذا الجهاز.'))
+  }))
   document.querySelector<HTMLButtonElement>('#teacherModeBtn')?.addEventListener('click',event=>{
     teacherDiscussionMode=!teacherDiscussionMode
     document.querySelector('.app-shell')?.classList.toggle('teacher-discussion',teacherDiscussionMode)
@@ -350,6 +391,12 @@ function setupMedia(stage:HTMLElement) {
   }
   video.addEventListener('loadedmetadata',update)
   video.addEventListener('durationchange',update)
+  video.addEventListener('loadedmetadata',()=>{
+    if(narrationId&&promptAudioId===narrationId&&promptAudio)alignVideoToAudio(video,promptAudio)
+  })
+  video.addEventListener('durationchange',()=>{
+    if(narrationId&&promptAudioId===narrationId&&promptAudio)alignVideoToAudio(video,promptAudio)
+  })
   video.addEventListener('timeupdate',update)
   video.addEventListener('pause',()=>{
     if(narrationId&&promptAudioId===narrationId)promptAudio?.pause()
@@ -357,21 +404,30 @@ function setupMedia(stage:HTMLElement) {
   video.addEventListener('ended',()=>{
     update()
     if(narrationId&&promptAudioId===narrationId)stopPromptAudio()
+    video.playbackRate=1
   })
   video.addEventListener('error',()=>showAudioStatus('تعذّر تحميل الفيديو. تحقّق من وجود ملفه في مجلد public/video.'),{once:true})
   card.querySelector('[data-media-play]')?.addEventListener('click',()=>{
+    if(narrationId&&promptAudioId===narrationId&&promptAudio){
+      Promise.all([video.play(),promptAudio.play()]).catch(()=>showAudioStatus('تعذّر استئناف الفيديو والصوت معًا.'))
+      return
+    }
     stopPromptAudio()
+    if(video.ended)video.currentTime=0
     video.play().then(()=>{
-      if(narrationId)playRecording(narrationId,video)
+      if(narrationId)playRecording(narrationId,video,video)
     }).catch(()=>showAudioStatus('تعذّر تشغيل الفيديو على هذا الجهاز.'))
   })
   card.querySelector('[data-media-pause]')?.addEventListener('click',()=>video.pause())
   card.querySelector('[data-media-restart]')?.addEventListener('click',()=>{
     const wasPlaying=!video.paused
     if(video.readyState>0)video.currentTime=0
-    if(narrationId&&!wasPlaying&&promptAudioId===narrationId)stopPromptAudio()
-    if(wasPlaying)video.play().then(()=>{
-      if(narrationId)playRecording(narrationId,video)
+    if(narrationId&&promptAudioId===narrationId&&promptAudio){
+      if(promptAudio.readyState>0)promptAudio.currentTime=0
+      if(wasPlaying)Promise.all([video.play(),promptAudio.play()]).catch(()=>showAudioStatus('تعذّر إعادة تشغيل الفيديو والصوت معًا.'))
+      else stopPromptAudio()
+    }else if(wasPlaying)video.play().then(()=>{
+      if(narrationId)playRecording(narrationId,video,video)
     }).catch(()=>showAudioStatus('تعذّر تشغيل الفيديو على هذا الجهاز.'))
     update()
   })
@@ -388,7 +444,15 @@ function setupMedia(stage:HTMLElement) {
     button.setAttribute('aria-pressed',String(video.muted))
     button.innerHTML=icon(video.muted?'volume-off':'volume')
   })
-  range.addEventListener('input',()=>{if(video.readyState>0)video.currentTime=Number(range.value)})
+  range.addEventListener('input',()=>{
+    if(video.readyState>0)video.currentTime=Number(range.value)
+    if(narrationId&&promptAudioId===narrationId&&promptAudio?.readyState){
+      const audioDuration=promptAudio.duration
+      if(Number.isFinite(audioDuration)&&audioDuration>0&&Number.isFinite(video.duration)&&video.duration>0){
+        promptAudio.currentTime=Math.min(audioDuration,video.currentTime*audioDuration/video.duration)
+      }
+    }
+  })
   card.querySelector('[data-media-full]')?.addEventListener('click',()=>{if(stage.requestFullscreen)stage.requestFullscreen()})
 }
 function retryFeedbackMarkup(id:string) {
