@@ -283,7 +283,7 @@ function lungs(extra='', illustration=lungsIllustration, alt='رسم توضيح�
 const sceneVideos: Record<number, { file: string; alt: string; narrationId?: string }> = {
   2: { file: 'sami-holding - Trim.mp4', alt: 'سامي يحبس أنفاسه ثم يشعر بالحاجة إلى التنفس', narrationId: 'a05' },
   4: { file: 'how-we-breathe-inhalatio.mp4', alt: 'فيديو يشرح الشهيق وحركة القفص الصدري', narrationId: 'a10' },
-  5: { file: 'sami-s-breathing.mp4', alt: 'فيديو عن التنفس أثناء الراحة والجهد', narrationId: 'a16' },
+  5: { file: 'sami-s-breathing.mp4', alt: 'فيديو عن التنفس أثناء الراحة والجهد', narrationId: 'ex' },
   6: { file: 'comment-on-respire - Trim.mp4', alt: 'فيديو تفسيري عن حركة التنفس', narrationId: 'a19' },
   7: { file: 'polluted.mp4', alt: 'فيديو عن الهواء الملوث والهواء النقي', narrationId: 'a23' },
   10: { file: 'four-health.mp4', alt: 'فيديو عن القواعد الصحية للتنفس', narrationId: 'a31' },
