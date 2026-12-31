@@ -9,9 +9,7 @@ export function renderScreen19(ctx: PageContext) {
   bindReview13Responses(ctx, card)
   card.querySelector<HTMLButtonElement>('[data-review-check]')!.addEventListener('click', () => {
     const answer = normalizeReview13Text(card.querySelector<HTMLTextAreaElement>(`[data-review-response="${id}"]`)?.value || '')
-    const fasterBreathing = /تنفس|حرك/.test(answer) && /اسرع|سرع|يزيد|اكث/.test(answer)
-    const fasterHeartbeat = /قلب|نبض/.test(answer) && /اسرع|سرع|يزيد|اكث/.test(answer)
-    if (!(fasterBreathing || fasterHeartbeat)) return showReview13Feedback(card, 'اذكر استجابةً لجسمك، مثل ازدياد سرعة التنفس أو نبض القلب.')
+    if (!/تنفس/.test(answer)) return showReview13Feedback(card, 'يجب أن تتضمن الإجابة كلمة «التنفس».')
     completeReview13(ctx, card, id)
   })
 }

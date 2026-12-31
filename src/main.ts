@@ -171,7 +171,7 @@ function stopPromptAudio() {
   promptAudio = null
   promptAudioId = null
 }
-function loadLocalAudio(audio: HTMLAudioElement, id: string, isCurrent: () => boolean, onMissing: () => void, onLoaded?: (audio: HTMLAudioElement) => void) {
+function loadLocalAudio(audio: HTMLAudioElement, id: string, isCurrent: () => boolean, onMissing: () => void, onLoaded?: (audio: HTMLAudioElement) => void, onPlaybackBlocked?: () => void) {
   const extensions: AudioExtension[] = ['mp3', 'wav', 'm4a', 'mp3.m4a', 'mp3.mp3']
   let nextExtension = 0
   const loadNext = () => {
@@ -197,7 +197,14 @@ function loadLocalAudio(audio: HTMLAudioElement, id: string, isCurrent: () => bo
     audio.addEventListener('loadedmetadata', loaded, { once: true })
     audio.src = audioUrl(id, extension)
     audio.load()
-    audio.play().catch(retry)
+    audio.play().catch(error => {
+      if (!isCurrent()) return
+      if (error instanceof DOMException && error.name === 'NotAllowedError') {
+        onPlaybackBlocked?.()
+        return
+      }
+      retry()
+    })
   }
   loadNext()
 }
@@ -243,6 +250,10 @@ function playRecording(id: string, keepVideo?: HTMLVideoElement, syncVideo?: HTM
     loadedAudio => {
       if (syncVideo) alignVideoToAudio(syncVideo, loadedAudio)
     },
+    () => {
+      syncVideo?.pause()
+      showAudioStatus('حظر المتصفح تشغيل الصوت. اضغط زر التشغيل مرة أخرى أو تحقّق من إعدادات الصوت في الهاتف.')
+    },
   )
   if (syncVideo) {
     audio.addEventListener('timeupdate', () => {
@@ -252,6 +263,16 @@ function playRecording(id: string, keepVideo?: HTMLVideoElement, syncVideo?: HTM
       if (Math.abs(syncVideo.currentTime - alignedVideoTime) > 0.35) syncVideo.currentTime = alignedVideoTime
     })
   }
+}
+function startVideoWithNarration(video: HTMLVideoElement, narrationId: string, restart = false) {
+  if (restart || video.ended) video.currentTime = 0
+  video.playbackRate = 1
+  playRecording(narrationId, video, video)
+  const videoPlayback = video.play()
+  videoPlayback.catch(() => {
+    if (promptAudioId === narrationId) stopPromptAudio()
+    showAudioStatus('تعذّر تشغيل الفيديو على هذا الجهاز.')
+  })
 }
 function speaker(_text: string, audioId: string, label='اقرأ بصوت') {
   return `<button class="speaker inline-flex items-center gap-2 rounded-full transition-colors duration-200" type="button" data-audio-id="${audioId}" aria-label="${label}">${icon('volume',18)}<span>${label}</span></button>`
@@ -341,9 +362,7 @@ function bindGlobal() {
       playRecording(id)
       return
     }
-    linkedVideo.currentTime = 0
-    linkedVideo.playbackRate = 1
-    linkedVideo.play().then(() => playRecording(id, linkedVideo, linkedVideo)).catch(() => showAudioStatus('تعذّر تشغيل الفيديو على هذا الجهاز.'))
+    startVideoWithNarration(linkedVideo, id, true)
   }))
   document.querySelector<HTMLButtonElement>('#teacherModeBtn')?.addEventListener('click',event=>{
     teacherDiscussionMode=!teacherDiscussionMode
@@ -413,10 +432,8 @@ function setupMedia(stage:HTMLElement) {
       return
     }
     stopPromptAudio()
-    if(video.ended)video.currentTime=0
-    video.play().then(()=>{
-      if(narrationId)playRecording(narrationId,video,video)
-    }).catch(()=>showAudioStatus('تعذّر تشغيل الفيديو على هذا الجهاز.'))
+    if(narrationId)startVideoWithNarration(video,narrationId)
+    else video.play().catch(()=>showAudioStatus('تعذّر تشغيل الفيديو على هذا الجهاز.'))
   })
   card.querySelector('[data-media-pause]')?.addEventListener('click',()=>video.pause())
   card.querySelector('[data-media-restart]')?.addEventListener('click',()=>{
@@ -426,9 +443,10 @@ function setupMedia(stage:HTMLElement) {
       if(promptAudio.readyState>0)promptAudio.currentTime=0
       if(wasPlaying)Promise.all([video.play(),promptAudio.play()]).catch(()=>showAudioStatus('تعذّر إعادة تشغيل الفيديو والصوت معًا.'))
       else stopPromptAudio()
-    }else if(wasPlaying)video.play().then(()=>{
-      if(narrationId)playRecording(narrationId,video,video)
-    }).catch(()=>showAudioStatus('تعذّر تشغيل الفيديو على هذا الجهاز.'))
+    }else if(wasPlaying){
+      if(narrationId)startVideoWithNarration(video,narrationId,true)
+      else video.play().catch(()=>showAudioStatus('تعذّر تشغيل الفيديو على هذا الجهاز.'))
+    }
     update()
   })
   muteButton?.addEventListener('click',event=>{
