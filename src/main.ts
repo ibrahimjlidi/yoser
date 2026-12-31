@@ -218,7 +218,7 @@ function alignVideoToAudio(video: HTMLVideoElement, audio: HTMLAudioElement) {
 let promptAudio: HTMLAudioElement | null = null
 let promptAudioId: string | null = null
 let promptAudioGeneration = 0
-function playRecording(id: string, keepVideo?: HTMLVideoElement, syncVideo?: HTMLVideoElement) {
+function playRecording(id: string, keepVideo?: HTMLVideoElement, syncVideo?: HTMLVideoElement, onEnded?: () => void) {
   document.querySelectorAll<HTMLVideoElement>('.scene-video').forEach(video => {
     if (video !== keepVideo) video.pause()
   })
@@ -235,6 +235,7 @@ function playRecording(id: string, keepVideo?: HTMLVideoElement, syncVideo?: HTM
     }
     promptAudio = null
     promptAudioId = null
+    onEnded?.()
   }, { once: true })
   loadLocalAudio(
     audio,
@@ -245,6 +246,7 @@ function playRecording(id: string, keepVideo?: HTMLVideoElement, syncVideo?: HTM
         promptAudio = null
         promptAudioId = null
       }
+      onEnded?.()
       missingRecording(id)
     },
     loadedAudio => {
@@ -253,6 +255,8 @@ function playRecording(id: string, keepVideo?: HTMLVideoElement, syncVideo?: HTM
     () => {
       syncVideo?.pause()
       showAudioStatus('حظر المتصفح تشغيل الصوت. اضغط زر التشغيل مرة أخرى أو تحقّق من إعدادات الصوت في الهاتف.')
+      onEnded?.()
+      if (onEnded) showAudioStatus('حظر المتصفح تشغيل الصوت. اضغط زر التشغيل مرة أخرى أو تحقّق من إعدادات الصوت في الهاتف.')
     },
   )
   if (syncVideo) {
