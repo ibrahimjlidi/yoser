@@ -25,8 +25,9 @@ export function renderScreen1(ctx: PageContext) {
       <span class="lesson-cta">ابدأ المراجعة ${icon('arrow-left',17,'text-white')}</span>
     </button>
   </div></section>`)
-  document.querySelector('#lesson1')?.addEventListener('click',()=>playRecording('a02',undefined,undefined,()=>goScreen(2)))
+  document.querySelector('#lesson1')?.addEventListener('click',()=>goScreen(2))
   document.querySelector('#lesson2')?.addEventListener('click',()=>{if(state.lesson2Unlocked)goScreen(7);else playRecording('a03')})
   document.querySelector('#assessmentActivities')?.addEventListener('click',()=>{if(canOpenAssessment)goScreen(11)})
   document.querySelector('#reviewLesson')?.addEventListener('click',()=>goScreen(16))
+  playRecording('a02')
 }

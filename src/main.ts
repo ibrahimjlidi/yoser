@@ -65,6 +65,7 @@ import { renderScreen25 } from './pages/screen-25'
 import { renderScreen26 } from './pages/screen-26'
 import { renderScreen27 } from './pages/screen-27'
 import { renderScreen28 } from './pages/screen-28'
+import { renderScreen29 } from './pages/screen-29'
 
 const defaults: State = {
   screen: 1, lesson2Unlocked: false, prediction1: '', prediction2: '',
@@ -106,6 +107,7 @@ const screenTitles: Record<number, string> = {
   26:'مراجعة درس التنفس – السؤال 11',
   27:'مراجعة درس التنفس – السؤال 12',
   28:'مراجعة درس التنفس – السؤال 13',
+  29:'رسالة شكر – نهاية المراجعة',
 }
 const headerAudioIds: Record<number, string> = {
   1:'a02', 2:'a04', 3:'a06', 4:'a11', 5:'a14', 6:'a20', 7:'a22',
@@ -336,7 +338,7 @@ function canNext() {
   return true
 }
 function footer() {
-  const nextLabels:Record<number,string>={2:'التالي: ابدأ التوقّع',4:'التالي: عدّاد التنفس',5:'التالي: فسّر',6:'التالي: القواعد الصحية',7:'التالي: تنبّأ',9:'التالي: فسّر',10:'التالي: التقييم',11:'التالي: النشاط الثالث والرابع',12:'التالي: النشاط الخامس والسادس',13:'التالي: النشاط السابع',14:'التالي: النتيجة',16:'السؤال التالي',17:'السؤال التالي',18:'السؤال التالي',19:'السؤال التالي',20:'السؤال التالي',21:'السؤال التالي',22:'السؤال التالي',23:'السؤال التالي',24:'السؤال التالي',25:'السؤال التالي',26:'السؤال التالي',27:'السؤال التالي',28:'العودة إلى الرئيسية'}
+  const nextLabels:Record<number,string>={2:'التالي: ابدأ التوقّع',4:'التالي: عدّاد التنفس',5:'التالي: فسّر',6:'التالي: القواعد الصحية',7:'التالي: تنبّأ',9:'التالي: فسّر',10:'التالي: التقييم',11:'التالي: النشاط الثالث والرابع',12:'التالي: النشاط الخامس والسادس',13:'التالي: النشاط السابع',14:'التالي: النتيجة',16:'السؤال التالي',17:'السؤال التالي',18:'السؤال التالي',19:'السؤال التالي',20:'السؤال التالي',21:'السؤال التالي',22:'السؤال التالي',23:'السؤال التالي',24:'السؤال التالي',25:'السؤال التالي',26:'السؤال التالي',27:'السؤال التالي',28:'التالي: رسالة الشكر',29:'العودة إلى بوابة الدروس'}
   const backLabel=state.screen===1||state.screen===16?'العودة إلى الرئيسية':'العودة'
   return `<footer class="bottombar"><button class="nav-btn back inline-flex items-center justify-center gap-2 transition-all duration-200" type="button" id="backBtn" ${state.screen===1?'disabled':''}>${icon('arrow-right',18)}<span>${backLabel}</span></button>
     ${state.screen===1||state.screen===15?'':`<button class="nav-btn next inline-flex items-center justify-center gap-2 transition-all duration-200" type="button" id="nextBtn" ${canNext()?'':'disabled'}><span>${nextLabels[state.screen]||'التالي'}</span>${icon('arrow-left',18,'text-white')}</button>`}</footer>`
@@ -380,7 +382,7 @@ function bindGlobal() {
   })
   document.querySelector('#homeBtn')?.addEventListener('click',()=>{if(confirm('هل تريد العودة إلى الشاشة الرئيسية؟')) goScreen(1)})
   document.querySelector('#backBtn')?.addEventListener('click',()=>{if(state.screen===16)goScreen(1);else if(state.screen>1)goScreen(state.screen-1)})
-  document.querySelector('#nextBtn')?.addEventListener('click',()=>{if(canNext()) {if(state.screen===28)goScreen(1);else if(state.screen>=16)goScreen(state.screen+1);else goScreen(Math.min(15,state.screen+1))}})
+  document.querySelector('#nextBtn')?.addEventListener('click',()=>{if(canNext()) {if(state.screen===29)goScreen(1);else if(state.screen>=16)goScreen(state.screen+1);else goScreen(Math.min(15,state.screen+1))}})
   document.querySelectorAll<HTMLElement>('[data-media-stage]').forEach(setupMedia)
 }
 function goScreen(screen:number) {
@@ -658,6 +660,7 @@ function render() {
     case 26: renderScreen26(pageContext); break
     case 27: renderScreen27(pageContext); break
     case 28: renderScreen28(pageContext); break
+    case 29: renderScreen29(pageContext); break
   }
 }
 
